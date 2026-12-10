@@ -169,3 +169,61 @@ test('4. Adaptive Schema Mapping handles alternative column names and flags unkn
   assert.deepEqual(mapped.unmappedHeaders, ['Kolom Asing Baru']);
   assert.ok(mapped.confidence < 1 && mapped.confidence >= 0.75);
 });
+
+test('5. Clean dataset (0 anomalies) completes directly and skips HITL gate without side effects', async () => {
+  const cleanDir = join(__dirname, '..', '..', '..', 'test-csv', '03-clean-no-anomalies');
+  const cleanOrderCsv = readFileSync(join(cleanDir, 'order_report_clean.csv'), 'utf8');
+  const cleanSettlementCsv = readFileSync(join(cleanDir, 'settlement_report_clean.csv'), 'utf8');
+
+  const store = createRekonGuardStore();
+  let webhookCalls = 0;
+
+  const { orchestrator } = createRekonGuardOrchestrator({
+    store,
+    webhookSender: async () => {
+      webhookCalls += 1;
+      return { status: 200 };
+    },
+  });
+
+  const completed = await orchestrator.startRun({
+    goal: 'Audit dataset bersih',
+    context: {
+      storeName: 'Kopi Bersih Nusantara',
+      auditPeriod: '2-6 Des 2026',
+      orderCsv: cleanOrderCsv,
+      settlementCsv: cleanSettlementCsv,
+    },
+  });
+
+  assert.equal(completed.status, RunStatus.COMPLETED);
+  assert.equal(completed.pendingApproval, null);
+  const commitStep = completed.steps.find((s) => s.toolName === 'commit_dispute_and_journal');
+  assert.equal(commitStep.output.skipped, true);
+  assert.ok(completed.auditLog.some((e) => e.eventType === 'STEP_SKIPPED'));
+  assert.equal(store.disputeLedger.length, 0);
+  assert.equal(store.adjustmentJournals.length, 0);
+  assert.equal(store.generatedPdfs.length, 0);
+  assert.equal(webhookCalls, 0);
+});
+
+test('6. mapColumns invokes optionalLlmMapper when unfamiliar column headers appear', async () => {
+  const headers = ['Kode_TRX_Unik', 'Status_Kirim', 'Nominal_Barang', 'Estimasi_Kirim'];
+  let llmCalled = false;
+
+  const mapped = await mapColumns(headers, 'order', async ({ missingRequired }) => {
+    llmCalled = true;
+    assert.ok(missingRequired.includes('orderId'));
+    return {
+      orderId: 'Kode_TRX_Unik',
+      orderStatus: 'Status_Kirim',
+      productPrice: 'Nominal_Barang',
+      expectedShipping: 'Estimasi_Kirim',
+    };
+  });
+
+  assert.equal(llmCalled, true);
+  assert.equal(mapped.mappingMode, 'hybrid-llm-assisted');
+  assert.equal(mapped.missingRequired.length, 0);
+  assert.equal(mapped.columnMap.orderId, 'Kode_TRX_Unik');
+});

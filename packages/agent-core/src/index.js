@@ -4,7 +4,13 @@ export { ApprovalGate } from './approvalGate.js';
 export { RuleBasedFallbackPlanner, GeminiPlannerAdapter } from './planner.js';
 export { AgentOrchestrator } from './orchestrator.js';
 
-export { parseCsv, parseIdrNumber, mapColumns, normalizeRecords } from './domain/reconcile/csvParser.js';
+export {
+  parseCsv,
+  parseIdrNumber,
+  mapColumns,
+  normalizeRecords,
+  createGeminiColumnMapper,
+} from './domain/reconcile/csvParser.js';
 export { AnomalyType, reconcileMarketplaceData, formatIdr } from './domain/reconcile/reconciliationEngine.js';
 export { generateDisputePdf } from './domain/reconcile/pdfGenerator.js';
 export {

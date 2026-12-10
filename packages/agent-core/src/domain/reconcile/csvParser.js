@@ -272,3 +272,52 @@ function normalizeOrderStatus(rawStatus) {
   if (s === 'CANCELLED' || s === 'DIBATALKAN') return 'CANCELLED';
   return s || 'UNKNOWN';
 }
+
+/**
+ * Stage 2 LLM-assisted column mapper (1 call per CSV file when headers change).
+ * Safely returns {} if apiKey is missing or the request fails.
+ * @param {object} [options]
+ */
+export function createGeminiColumnMapper(options = {}) {
+  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY ?? '';
+  const model = options.model ?? process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+
+  return async function geminiColumnMapper({ headers, unmappedHeaders, missingRequired, schemaType }) {
+    if (!apiKey || typeof fetchImpl !== 'function') {
+      return {};
+    }
+
+    const prompt = JSON.stringify({
+      instruction:
+        'Map each missing canonical field to the best matching header from unmappedHeaders/headers. Return JSON object { canonicalField: exactHeaderName } only.',
+      schemaType,
+      missingRequired,
+      unmappedHeaders,
+      headers,
+    });
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    try {
+      const response = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+        }),
+      });
+      if (!response.ok) return {};
+      const payload = await response.json();
+      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) return {};
+      const parsed = JSON.parse(rawText);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  };
+}

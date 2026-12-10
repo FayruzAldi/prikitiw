@@ -4,7 +4,7 @@ import { ApprovalGate } from '../../approvalGate.js';
 import { GeminiPlannerAdapter, RuleBasedFallbackPlanner } from '../../planner.js';
 import { ToolRegistry } from '../../toolRegistry.js';
 import { RiskLevel } from '../../types.js';
-import { mapColumns, normalizeRecords, parseCsv } from './csvParser.js';
+import { createGeminiColumnMapper, mapColumns, normalizeRecords, parseCsv } from './csvParser.js';
 import { generateDisputePdf } from './pdfGenerator.js';
 import { AnomalyType, reconcileMarketplaceData } from './reconciliationEngine.js';
 
@@ -112,6 +112,11 @@ export function createRekonGuardOrchestrator(options = {}) {
   const store = options.store ?? createRekonGuardStore();
   const toolRegistry = new ToolRegistry();
   const approvalGate = options.approvalGate ?? new ApprovalGate();
+  const optionalLlmMapper =
+    options.optionalLlmMapper ??
+    createGeminiColumnMapper({
+      apiKey: options.geminiApiKey ?? process.env.GEMINI_API_KEY ?? '',
+    });
 
   // Tool 1: parse_and_map_csv (LOW)
   toolRegistry.register({
@@ -136,11 +141,11 @@ export function createRekonGuardOrchestrator(options = {}) {
       const parsedOrders = parseCsv(orderCsv);
       const parsedSettlements = parseCsv(settlementCsv);
 
-      const orderSchema = await mapColumns(parsedOrders.headers, 'order', options.optionalLlmMapper);
+      const orderSchema = await mapColumns(parsedOrders.headers, 'order', optionalLlmMapper);
       const settlementSchema = await mapColumns(
         parsedSettlements.headers,
         'settlement',
-        options.optionalLlmMapper
+        optionalLlmMapper
       );
 
       if (orderSchema.missingRequired.length > 0) {
@@ -292,6 +297,15 @@ export function createRekonGuardOrchestrator(options = {}) {
       'Commit approved disputes to ledger, post balanced adjustment journal, render final PDF, and dispatch ticket.',
     riskLevel: RiskLevel.HIGH,
     requiredArgs: [],
+    shouldSkip(args, context) {
+      const cases =
+        Array.isArray(args.cases) && args.cases.length > 0
+          ? args.cases
+          : fromPrevious(context, 'cases') ?? [];
+      return cases.length === 0
+        ? 'Tidak ada anomali yang memenuhi syarat klaim (0 kasus).'
+        : null;
+    },
     async execute(args, context) {
       const ticketId = args.ticketId || fromPrevious(context, 'ticketId') || `RG-DSP-${randomUUID().slice(0, 8).toUpperCase()}`;
       const storeName = args.storeName || context?.context?.storeName || 'Langkah Lokal Bandung';

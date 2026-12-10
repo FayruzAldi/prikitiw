@@ -20,7 +20,14 @@ export class ToolRegistry {
     if (!toolDef || typeof toolDef !== 'object') {
       throw new Error('Tool definition must be an object.');
     }
-    const { name, description, riskLevel = RiskLevel.LOW, requiredArgs = [], execute } = toolDef;
+    const {
+      name,
+      description,
+      riskLevel = RiskLevel.LOW,
+      requiredArgs = [],
+      shouldSkip = null,
+      execute,
+    } = toolDef;
 
     if (!name || typeof name !== 'string') {
       throw new Error('Tool definition requires a non-empty string "name".');
@@ -43,6 +50,7 @@ export class ToolRegistry {
       description,
       riskLevel,
       requiredArgs: [...requiredArgs],
+      shouldSkip: typeof shouldSkip === 'function' ? shouldSkip : null,
       execute,
     });
 

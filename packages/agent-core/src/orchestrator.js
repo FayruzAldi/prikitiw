@@ -180,6 +180,26 @@ export class AgentOrchestrator {
           : step.args ?? {};
         step.args = structuredClone(resolvedArgs);
 
+        const skipReason = tool.shouldSkip
+          ? await tool.shouldSkip(resolvedArgs, {
+              context: run.context,
+              previousOutputs: run.stepOutputs,
+            })
+          : null;
+
+        if (skipReason) {
+          step.status = StepStatus.COMPLETED;
+          step.output = { skipped: true, reason: String(skipReason) };
+          run.stepOutputs[step.id] = step.output;
+          run.updatedAt = new Date().toISOString();
+          this._appendAudit(run, 'STEP_SKIPPED', {
+            stepId: step.id,
+            toolName: step.toolName,
+            reason: String(skipReason),
+          });
+          continue;
+        }
+
         if (tool.riskLevel === RiskLevel.HIGH) {
           step.status = StepStatus.AWAITING_APPROVAL;
           const checkpoint = this.approvalGate.createCheckpoint({

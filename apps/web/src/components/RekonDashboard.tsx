@@ -541,6 +541,23 @@ export default function RekonDashboard() {
         </section>
       )}
 
+      {/* Clean Audit Panel (0 Anomalies) */}
+      {run?.status === 'COMPLETED' && step2Summary?.summary?.totalAnomalies === 0 && (
+        <section className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 shadow-sm">
+          <div className="flex items-center gap-3 text-emerald-900">
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" />
+            <div>
+              <h2 className="text-lg font-bold">
+                Audit Bersih — Tidak Ada Kebocoran Dana (0 Anomali)
+              </h2>
+              <p className="mt-1 text-sm text-emerald-800">
+                Seluruh {step2Summary.summary.totalOrdersScanned} pesanan cocok dengan laporan pencairan. Tidak ada selisih ongkir, potongan biaya berlebih, pencairan tertahan, maupun retur bermasalah—sehingga <em>Approval Gate</em> dilewati otomatis tanpa membuat tiket klaim.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Completed Result Panel (PDF + Balanced Journal + Webhook Receipt) */}
       {run?.status === 'COMPLETED' && decisionResult && (
         <section className="mb-8 grid gap-6 lg:grid-cols-3">
