@@ -1,0 +1,17 @@
+{
+  "name": "@prikitiw/agent-core",
+  "version": "0.1.0",
+  "description": "4-Pillar AI Agent Orchestrator (Reasoning & Task Decomposition, Tool Calling, Human-in-the-Loop Approval Gate, Audit Trail) for Tim prikitiw - Tech League 2026.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
