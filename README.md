@@ -72,7 +72,7 @@ cp .env.example .env
 # 4. Jalankan unit & integration test Agent Core (9/9 test)
 npm test
 
-# 5. Jalankan aplikasi web & API terpadu secara lokal (http://localhost:3000)
+# 5. Jalankan aplikasi web & API terpadu secara lokal (http://localhost:3100)
 npm run dev
 ```
 
