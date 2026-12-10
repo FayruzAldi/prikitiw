@@ -1,0 +1,11 @@
+No. Pesanan,No. Resi,Status Pesanan,SKU Induk,Nama Produk,Total Harga Produk,Ongkir Estimasi,Berat Master (g),Opsi Pengiriman,Waktu Pesanan Selesai,Waktu Retur Diterima
+CLN-2612-001,SPX20001,Selesai,KOP-01,Kopi Arabika Gayo 250g,95000,14000,280,SPX Standard,2026-12-02,
+CLN-2612-002,SPX20002,Selesai,KOP-02,Kopi Robusta Temanggung 250g,75000,14000,280,JNE Reguler,2026-12-02,
+CLN-2612-003,SPX20003,Selesai,TEH-01,Teh Hijau Organik 100g,65000,12000,150,SiCepat REG,2026-12-03,
+CLN-2612-004,SPX20004,Selesai,KOP-01,Kopi Arabika Gayo 250g,95000,14000,280,J&T Express,2026-12-03,
+CLN-2612-005,SPX20005,Selesai,KOP-03,Paket Drip Bag 10pcs,110000,14000,250,SPX Standard,2026-12-04,
+CLN-2612-006,SPX20006,Selesai,KOP-02,Kopi Robusta Temanggung 250g,75000,14000,280,JNE Reguler,2026-12-04,
+CLN-2612-007,SPX20007,Selesai,TEH-01,Teh Hijau Organik 100g,65000,12000,150,SiCepat REG,2026-12-05,
+CLN-2612-008,SPX20008,Selesai,KOP-03,Paket Drip Bag 10pcs,110000,14000,250,SPX Standard,2026-12-05,
+CLN-2612-009,SPX20009,Selesai,KOP-01,Kopi Arabika Gayo 250g,95000,14000,280,J&T Express,2026-12-06,
+CLN-2612-010,SPX20010,Selesai,KOP-02,Kopi Robusta Temanggung 250g,75000,14000,280,JNE Reguler,2026-12-06,
