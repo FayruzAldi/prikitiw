@@ -1,10 +1,11 @@
-# prikitiw — Tech League 2026 (GDGoC IPB University)
+# RekonGuard (`prikitiw`) — Tech League 2026 (GDGoC IPB University)
 
 ## 1. Project Header
+- **Nama Produk:** **`RekonGuard`** — *Agen Auditor Rekonsiliasi & Sengketa Dana Omnichannel Seller*
 - **Nama Tim:** `prikitiw`
 - **Kompetisi:** Tech League 2026 — Cabang *Software Development* (GDGoC IPB University)
 - **Tema:** *"Agentic Era: Human-AI Collaboration in the Digital Economy"*
-- **Status Saat Ini:** `Blueprint & 4-Pillar Agent Core Ready` *(nama produk & modul domain spesifik akan dikunci setelah finalisasi ide bersama tim)*
+- **Status Saat Ini:** `Domain Core, 5 Agent Tools, PDF Generator & 180-Order Dataset Ready` *(menuju integrasi API & Web)*
 - **Anggota Tim:**
   - **Aldiansyah Fayruz** *(Kapten)* — AI & System Architect + Official Lead
   - **khal** — Backend, API & DevOps Engineer
@@ -76,63 +77,33 @@ node --test packages/agent-core/tests/*.test.js
 Contoh penggunaan `AgentOrchestrator` untuk menjalankan alur multi-langkah dan berhenti di *Human-in-the-Loop Approval Gate*:
 
 ```javascript
-import {
-  AgentOrchestrator,
-  ApprovalGate,
-  RuleBasedFallbackPlanner,
-  ToolRegistry,
-  RiskLevel,
-} from './packages/agent-core/src/index.js';
+import { readFileSync } from 'node:fs';
+import { createRekonGuardOrchestrator } from './packages/agent-core/src/index.js';
 
-const registry = new ToolRegistry();
-registry.register({
-  name: 'inspect_records',
-  description: 'Membaca dan menganalisis data transaksi sintetis',
-  riskLevel: RiskLevel.LOW,
-  requiredArgs: ['batchId'],
-  async execute({ batchId }) {
-    return { batchId, anomaliesFound: 2 };
-  },
+const orderCsv = readFileSync('./packages/agent-core/data/sample-week-w49/order_report_shopee_w49.csv', 'utf8');
+const settlementCsv = readFileSync('./packages/agent-core/data/sample-week-w49/settlement_report_shopee_w49.csv', 'utf8');
+
+const { orchestrator, store } = createRekonGuardOrchestrator();
+
+// 1. Mulai audit 180 resi -> berhenti otomatis di Physical-Truth Approval Gate
+const paused = await orchestrator.startRun({
+  goal: 'Audit rekonsiliasi minggu W49',
+  context: { storeName: 'Langkah Lokal Bandung', auditPeriod: '1-7 Des 2026', orderCsv, settlementCsv },
 });
+// paused.status === 'AWAITING_APPROVAL' (20 anomali terdeteksi, 0 side-effect sebelum approval)
 
-registry.register({
-  name: 'dispatch_external_action',
-  description: 'Mengirim aksi eksternal berisiko tinggi (butuh persetujuan manusia)',
-  riskLevel: RiskLevel.HIGH,
-  requiredArgs: ['targetId', 'amount'],
-  async execute({ targetId, amount }) {
-    return { dispatched: true, targetId, amount };
-  },
-});
-
-const planner = new RuleBasedFallbackPlanner(({ context }) => ({
-  goalSummary: 'Audit batch dan kirim tindak lanjut',
-  reasoning: 'Periksa anomali terlebih dahulu, lalu ajukan persetujuan sebelum eksekusi eksternal.',
-  steps: [
-    { id: 'step-1', title: 'Audit data', toolName: 'inspect_records', args: { batchId: context.batchId }, rationale: 'Mengumpulkan bukti awal' },
-    { id: 'step-2', title: 'Kirim aksi eksternal', toolName: 'dispatch_external_action', args: { targetId: 'TX-01', amount: 150000 }, rationale: 'Tindak lanjut nominal temuan' },
-  ],
-}));
-
-const orchestrator = new AgentOrchestrator({
-  toolRegistry: registry,
-  approvalGate: new ApprovalGate(),
-  planner,
-});
-
-// 1. Mulai eksekusi -> berhenti otomatis sebelum step-2 (HIGH risk)
-const paused = await orchestrator.startRun({ goal: 'Audit mingguan', context: { batchId: 'BATCH-01' } });
-// paused.status === 'AWAITING_APPROVAL'
-
-// 2. Manusia menyetujui (opsional: menyunting parameter) -> step-2 dieksekusi
+// 2. Manusia mengecualikan 1 retur yang sudah tiba di gudang, menyunting nominal, lalu APPROVE
 const completed = await orchestrator.resumeAfterDecision({
   runId: paused.runId,
   approvalId: paused.pendingApproval.approvalId,
   decision: 'APPROVE',
-  actor: 'Aldiansyah',
-  editedArgs: { amount: 145000 },
-  note: 'Nominal disesuaikan setelah cek bukti manual',
+  actor: 'Raka (Owner)',
+  editedArgs: {
+    excludedOrderIds: ['2612W49-RET-0161'],
+    approvalNote: '1 retur ternyata baru tiba di gudang, 19 kasus lainnya valid diajukan.',
+  },
 });
+// store.disputeLedger.length === 19, store.adjustmentJournals.length === 1, store.generatedPdfs.length === 1
 ```
 
 ---

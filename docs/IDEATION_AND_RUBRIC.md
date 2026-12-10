@@ -133,3 +133,24 @@ Sesuai aturan *Anti-Slop* untuk domain *"AI + Ekonomi Digital"*, lima ide generi
    - *"Berapa hari keterlambatan pembayaran termin terakhir?"*
 3. **Untuk UMKM Pangan / Pendamping Halal (Kandidat 3):**
    - *"Pada pengajuan SPP-IRT atau Halal terakhir, dokumen atau bahan mana yang menyebabkan revisi terbanyak dan berapa minggu prosesnya tertunda?"*
+
+---
+
+## 7. Keputusan Final Sidang Dewan Strategis (Putaran 1 & Putaran 2 Rebuttal)
+
+Pada tanggal **10 Desember 2026**, ketiga kandidat diuji melalui simulasi dewan 4 peran adversarial (*Believer / Skeptic / Investor / Judge*) sebanyak 2 putaran penuh.
+
+### Vonis Final Terkunci
+1. **Kandidat 1 (`RekonGuard` — Agen Auditor Rekonsiliasi & Sengketa Dana *Omnichannel* Seller): `CONDITIONAL GO` (Keyakinan 88%)**
+   - **Amandemen Wajib Hasil Putaran 2 (`SR2` & `BD1`):**
+     - Hapus ketergantungan pada *"CSV Log Gudang"* (karena 80% UMKM tidak memilikinya). Input wajib cukup **2 file yang pasti ada di Seller Center**: `Order Report` + `Income/Settlement Report` (ditambah opsional mutasi bank).
+     - Pindahkan verifikasi fisik barang retur **langsung ke dalam *Human-in-the-Loop Approval Gate*** (*Physical-Truth HITL*): manusia mencentang paket retur mana yang fisiknya benar-benar hilang, menyunting nominal klaim, lalu mengotorisasi 3 aksi nyata (*Dispute Receivable Ledger* di DB, **PDF Paket Bukti Banding**, dan *Webhook/Email/Telegram Dispatch*).
+     - Gunakan **Two-Stage Adaptive Schema Mapping** (kamus sinonim deterministik + fallback LLM 1× per file bila header berubah).
+     - Seluruh aritmetika finansial wajib 100% deterministik (0% perhitungan uang oleh LLM).
+2. **Kandidat 2 (*Scope & Escrow Guard*): `PIVOT` (Cadangan Darurat)** — hanya diaktifkan jika wawancara validasi 5 *seller* pada 14 Des 2026 gagal memenuhi ambang.
+3. **Kandidat 3 (Pre-Audit Pangan BPOM/Halal): `KILL` (Banding Ditolak)** — risiko liabilitas regulasi di Q&A Final IPB & *unit economics* `direct-to-UMKM` (`LTV:CAC 0,38x`) tidak layak untuk sprint 23 hari.
+
+### 3 Guardrails Wajib
+1. **Guardrail #1 (Validasi Lapangan):** Minimal **5 wawancara *seller*** selesai sebelum **14 Des 2026 18:00 WIB** (panduan & Google Form di [`RESEARCH_AND_GFORM.md`](./RESEARCH_AND_GFORM.md)), dengan ≥ 3/5 mengonfirmasi rugi ≥ Rp200rb atau telat SLA klaim dalam 90 hari terakhir.
+2. **Guardrail #2 (Determinisme & Demo 1-Click):** 100% kalkulasi deterministik di `packages/agent-core`, tersedia tombol *1-Click Load Sample Week* (180 pesanan sintetis), dan PDF banding nyata.
+3. **Guardrail #3 (Code Freeze & Kepatuhan):** *Internal Code Freeze* **2 Jan 2027**, Video 1-*take* **1 mnt 45 dtk – 2 mnt 45 dtk**, Submit maksimal **6 Jan 2027 20:00 WIB**.

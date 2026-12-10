@@ -1,99 +1,51 @@
-# Arsitektur Sistem & 4 Pilar Agen AI — Tim `prikitiw`
+# Arsitektur Sistem `RekonGuard` & 4 Pilar Agen AI — Tim `prikitiw`
+**Produk Terkunci:** **`RekonGuard`** — *Agen Auditor Rekonsiliasi & Sengketa Dana Omnichannel Seller*  
 **Penanggung Jawab:** Aldiansyah Fayruz (*AI & System Architect + Official Lead*)  
 **Target Penggunaan:** Referensi implementasi tim & bahan baku **Bab D (Rancangan Teknis)** Proposal Teknis Tech League 2026.
 
 ---
 
-## 1. Pemetaan 4 Pilar Wajib Agen AI ke Komponen Kode
+## 1. Pemetaan 4 Pilar Wajib Agen AI ke Komponen Kode `RekonGuard`
 
-| Pilar Wajib (Bobot 25% Preliminary) | Komponen Kode (`packages/agent-core/`) | Mekanisme Nyata |
+| Pilar Wajib (Bobot 25% Preliminary) | Komponen Kode (`packages/agent-core/`) | Mekanisme Nyata pada `RekonGuard` |
 | :--- | :--- | :--- |
-| **1. Beyond Text Generation** | `src/toolRegistry.js` + `src/orchestrator.js` | Agen memicu komputasi terstruktur (kalkulasi, validasi argumen, baca/tulis DB, pembuatan artefak, dan panggilan *webhook*), bukan sekadar menjawab teks. |
-| **2. Reasoning & Task Decomposition** | `src/planner.js` (`GeminiPlannerAdapter`, `RuleBasedFallbackPlanner`) | Instruksi tingkat tinggi dipecah menjadi daftar sub-tugas terurut (`steps[]`) beserta `rationale` dan pemetaan tool dari katalog resmi. |
-| **3. Tool Calling / Action Execution** | `src/toolRegistry.js` | Setiap tool memiliki `riskLevel` (`LOW`, `MEDIUM`, `HIGH`), `requiredArgs`, pengukuran durasi eksekusi, dan output JSON terstruktur. |
-| **4. Human-in-the-Loop (Approval Gate)** | `src/approvalGate.js` + `src/orchestrator.js` | Eksekusi otomatis **berhenti** sebelum tool `HIGH` risk dijalankan. Manusia wajib memilih **Approve**, **Approve + Edit Parameter**, atau **Reject**, dan semua keputusan dicatat di *append-only audit log*. |
+| **1. Beyond Text Generation** | `csvParser.js`, `reconciliationEngine.js`, `pdfGenerator.js`, `rekonTools.js` | Agen mem-parsing 2 CSV ekspor *marketplace*, menghitung selisih rupiah & SLA 14 hari secara deterministik, menyusun jurnal penyesuaian akuntansi berimbang (`Debit === Credit`), menerbitkan **PDF 1.4 Paket Banding**, dan mengirim *webhook* tiket. |
+| **2. Reasoning & Task Decomposition** | `src/planner.js` (`createRekonGuardFallbackPlanner`, `GeminiPlannerAdapter`) | Memecah instruksi *"Audit minggu W49"* menjadi 5 sub-tugas berantai (`parse_and_map_csv` → `reconcile_orders_and_settlement` → `prioritize_sla_disputes` → `generate_dispute_package` → `commit_dispute_and_journal`). |
+| **3. Tool Calling / Action Execution** | `src/toolRegistry.js` + `src/domain/reconcile/rekonTools.js` | 5 *Domain Tools* terklasifikasi risiko (`LOW`, `MEDIUM`, `HIGH`) dengan validasi argumen wajib dan *runtime* pengukuran durasi. |
+| **4. Human-in-the-Loop (Physical-Truth Gate)** | `src/approvalGate.js` + `src/orchestrator.js` | Eksekusi otomatis **berhenti** sebelum `commit_dispute_and_journal` (`HIGH`). Manusia memverifikasi kebenaran fisik paket retur di rak gudang (*Physical-Digital Gap*), mengecualikan retur yang sudah tiba (`excludedOrderIds`), menyunting nominal klaim (`editedAmounts`), lalu memilih **Approve** atau **Reject**. |
 
 ---
 
-## 2. Diagram Arsitektur Sistem
+## 2. Diagram Arsitektur Sistem `RekonGuard`
 
 ```mermaid
 flowchart LR
-    U["Pengguna / Staf Operasional"] -->|"Instruksi & Keputusan HITL"| W["apps/web (Frontend UI - Nafisah)"]
+    U["Admin Keuangan / Pemilik Toko"] -->|"Upload 2 CSV / 1-Click Sample + Keputusan HITL"| W["apps/web (Next.js / React UI - Nafisah)"]
     W -->|"REST API"| A["apps/api (Backend & DB - khal)"]
-    A -->|"startRun / resumeAfterDecision"| O["packages/agent-core (AgentOrchestrator - Aldiansyah)"]
-    O -->|"Task Decomposition"| P["Planner (Gemini API + Deterministic Fallback)"]
-    O -->|"Action Execution"| TR["ToolRegistry (LOW / MEDIUM / HIGH Tools)"]
-    O -->|"Checkpoint Gate"| AG["ApprovalGate (Pending -> Approved / Rejected)"]
-    TR -->|"Internal DB / File"| DB[("Database & Audit Log")]
-    TR -->|"HIGH Risk (After Approval)"| WH["External API / Mock Webhook Receiver"]
+    A -->|"createRekonGuardOrchestrator"| O["packages/agent-core (Aldiansyah)"]
+    O -->|"Task Decomposition"| P["GeminiPlannerAdapter + Deterministic Fallback"]
+    O -->|"Tool 1-4 (LOW/MEDIUM)"| R["csvParser + reconciliationEngine + pdfGenerator"]
+    O -->|"Tool 5 (HIGH) Pause"| AG["ApprovalGate (Physical-Truth Check & Edit Nominal)"]
+    AG -->|"After APPROVE"| DB[("PostgreSQL/SQLite: Ledger, Journals, Audit Logs")]
+    AG -->|"After APPROVE"| WH["Mock / Real Webhook & Telegram/Email Dispatch"]
 ```
 
 ---
 
-## 3. Sequence Diagram Alur Eksekusi & Human-in-the-Loop
+## 3. Skema Database Minimum untuk `apps/api` (Panduan khal)
 
-```mermaid
-sequenceDiagram
-    actor User as Manusia (Reviewer)
-    participant Web as Frontend (apps/web)
-    participant API as Backend API (apps/api)
-    participant Orch as AgentOrchestrator
-    participant Plan as Planner (Gemini/Fallback)
-    participant Tool as ToolRegistry
-    participant Gate as ApprovalGate
-
-    User->>Web: Kirim goal & data input
-    Web->>API: POST /api/agent/runs
-    API->>Orch: startRun({ goal, context })
-    Orch->>Plan: plan({ goal, availableTools })
-    Plan-->>Orch: steps[1..N] + reasoning
-    Orch->>Tool: Eksekusi step LOW/MEDIUM
-    Tool-->>Orch: Output terstruktur
-
-    Note over Orch,Gate: Deteksi step berikutnya berisiko HIGH
-    Orch->>Gate: createCheckpoint(proposedArgs, impactSummary)
-    Gate-->>Orch: approvalId (PENDING)
-    Orch-->>API: status = AWAITING_APPROVAL
-    API-->>Web: Tampilkan Modal Approval Gate
-
-    alt Manusia Memilih APPROVE (opsional edit parameter)
-        User->>Web: Klik Approve / Edit Args
-        Web->>API: POST /api/agent/approvals/:id/decision
-        API->>Orch: resumeAfterDecision(APPROVE, editedArgs)
-        Orch->>Gate: decide(approvalId, APPROVE)
-        Orch->>Tool: Eksekusi step HIGH dengan finalArgs
-        Tool-->>Orch: Hasil eksekusi + Audit Log
-        Orch-->>Web: status = COMPLETED
-    else Manusia Memilih REJECT
-        User->>Web: Klik Reject + alasan
-        Web->>API: POST /api/agent/approvals/:id/decision
-        API->>Orch: resumeAfterDecision(REJECT)
-        Orch->>Gate: decide(approvalId, REJECT)
-        Note over Orch,Tool: Tool HIGH diblokir permanen
-        Orch-->>Web: status = REJECTED + Audit Log
-    end
-```
+| Tabel | Kolom Kunci | Kegunaan |
+| :--- | :--- | :--- |
+| `reconciliation_batches` | `id`, `store_name`, `audit_period`, `total_orders`, `total_anomalies`, `total_loss_rp`, `status`, `created_at` | Menyimpan ringkasan setiap sesi audit 2 CSV |
+| `anomalies` | `id`, `batch_id`, `order_id`, `tracking_number`, `type`, `claim_amount`, `sla_deadline`, `urgency`, `requires_physical_check` | Menyimpan 4 jenis anomali hasil `reconciliationEngine` |
+| `approval_checkpoints` | `approval_id`, `run_id`, `step_id`, `proposed_args_json`, `final_args_json`, `status`, `actor`, `note`, `decided_at` | Menyimpan status tiket *Approval Gate* (anti-replay) |
+| `dispute_cases` | `id`, `ticket_id`, `batch_id`, `order_id`, `type`, `claim_amount`, `physical_verification_note`, `committed_at` | *Dispute Receivable Ledger* setelah disetujui manusia |
+| `adjustment_journals` | `journal_id`, `ticket_id`, `debit_account`, `credit_account`, `amount_rp`, `posted_by`, `posted_at` | Jurnal penyesuaian akuntansi berimbang |
+| `audit_logs` | `id`, `run_id`, `seq`, `event_type`, `details_json`, `timestamp` | *Immutable append-only audit log* |
 
 ---
 
-## 4. State Machine `RunStatus`
-
-```mermaid
-stateDiagram-v2
-    [*] --> PLANNING
-    PLANNING --> EXECUTING: Plan valid
-    PLANNING --> FAILED: Plan error
-    EXECUTING --> AWAITING_APPROVAL: Tool HIGH terdeteksi
-    EXECUTING --> COMPLETED: Semua step selesai
-    EXECUTING --> FAILED: Tool error / argumen invalid
-    AWAITING_APPROVAL --> EXECUTING: Manusia APPROVE
-    AWAITING_APPROVAL --> REJECTED: Manusia REJECT
-```
-
----
-
-## 5. Kebijakan Ketahanan Demo & Keamanan
-1. **Deterministic Fallback:** `GeminiPlannerAdapter` otomatis beralih ke `RuleBasedFallbackPlanner` jika `GEMINI_API_KEY` kosong atau jaringan gagal, sehingga alur video demo 1-*take* dan pengujian juri tidak pernah gagal karena kuota API.
-2. **Anti-Replay Approval Gate:** Setiap `approvalId` hanya bisa diputuskan satu kali (`PENDING` → `APPROVED`/`REJECTED`). Percobaan *double-submit* langsung ditolak.
-3. **Synthetic / Open Data Only:** Seluruh data pengujian wajib sintetis atau berasal dari *open data* berlisensi resmi.
+## 4. Kebijakan Ketahanan Demo & Keamanan
+1. **0% Halusinasi Matematika:** Seluruh penjumlahan rupiah dan hitung mundur SLA 14 hari dijalankan di `reconciliationEngine.js` (JS deterministik), bukan oleh LLM.
+2. **Adaptive CSV Mapping:** `csvParser.js` mendukung kamus sinonim header Shopee & TikTok Shop, plus opsi *LLM column mapper* (1× panggilan per file) bila format kolom berubah.
+3. **100% Data Sintetis:** Dataset demo 180 resi di `packages/agent-core/data/sample-week-w49/` adalah data sintetis deterministik.

@@ -7,10 +7,11 @@ Penilaian juri meninjau kejelasan kolaborasi manusia-agen (*Human-in-the-Loop*).
 
 1. **Task Decomposition & Reasoning Timeline:** Menampilkan rencana sub-tugas yang dihasilkan `planner`, status tiap langkah (`PENDING`, `RUNNING`, `AWAITING_APPROVAL`, `COMPLETED`, `REJECTED`), dan alasan (*rationale*) agen.
 2. **Tool Execution Panel:** Menampilkan input/output nyata dari setiap tool yang dipanggil agen (bukan sekadar teks *chat* biasa).
-3. **Human-in-the-Loop Approval Gate Modal/Drawer:** Muncul saat `run.status === 'AWAITING_APPROVAL'`. Menampilkan:
-   - Nama aksi berisiko tinggi (`toolName`) dan ringkasan dampak (`impactSummary`).
-   - Parameter usulan agen (`proposedArgs`) yang **bisa disunting langsung oleh pengguna** (`editedArgs`).
-   - Tombol tegas **Approve & Execute**, **Approve with Edits**, dan **Reject**, plus kolom catatan (`note`).
+3. **Human-in-the-Loop *Physical-Truth* Approval Gate Modal/Drawer:** Muncul saat `run.status === 'AWAITING_APPROVAL'`. Menampilkan:
+   - Daftar anomali terurut berdasarkan *countdown* SLA (7–14 hari) dan flag kurir/SKU bermasalah.
+   - **Checklist Verifikasi Fisik Gudang** khusus item `RETURN_PHYSICAL_CHECK` (pengguna bisa mencentang retur yang fisiknya ternyata sudah tiba agar masuk `excludedOrderIds`).
+   - Kolom edit nominal klaim (`editedAmounts`) dan catatan verifikasi (`physicalVerificationNotes`).
+   - Tombol tegas **Approve, Commit Ledger & Download PDF**, atau **Reject**.
 4. **Immutable Audit Log Viewer:** Menampilkan riwayat kronologis siapa memutuskan apa, kapan, dan dengan parameter akhir apa.
 
 ## Spesifikasi Teknis Poster Karya (Preliminary & Voting)

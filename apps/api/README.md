@@ -7,9 +7,10 @@ Agar antarmuka (`apps/web`) dan inti agen (`packages/agent-core`) terhubung penu
 
 | Method & Path | Fungsi | Terhubung ke `agent-core` |
 | :--- | :--- | :--- |
-| `POST /api/agent/runs` | Memulai eksekusi agen baru dari instruksi/input pengguna | `orchestrator.startRun({ goal, context, actor })` |
-| `GET /api/agent/runs/:id` | Mengambil status run, daftar sub-tugas, output tool, & `auditLog` | `orchestrator.getRun(runId)` |
-| `POST /api/agent/approvals/:id/decision` | Menerima keputusan manusia (`APPROVE` / `REJECT` + `editedArgs` + `note`) | `orchestrator.resumeAfterDecision(...)` |
+| `POST /api/agent/runs` | Memulai audit `RekonGuard` dari 2 CSV (*Order* + *Settlement*) atau *1-Click Sample Week* | `createRekonGuardOrchestrator()` → `startRun` |
+| `GET /api/agent/runs/:id` | Mengambil status run, 4 jenis anomali, sisa SLA, & `auditLog` | `orchestrator.getRun(runId)` |
+| `POST /api/agent/approvals/:id/decision` | Menerima keputusan fisik retur (`excludedOrderIds`), `editedAmounts`, & `APPROVE`/`REJECT` | `orchestrator.resumeAfterDecision(...)` |
+| `GET /api/disputes/:ticketId/pdf` | Mengunduh berkas PDF Paket Bukti Banding (`store.generatedPdfs`) | `generateDisputePdf(...)` |
 | `POST /api/webhooks/mock-receiver` | Penerima *webhook* internal untuk membuktikan *tool calling* eksternal nyata saat demo | Dipanggil oleh tool `HIGH`/`MEDIUM` risk |
 | `GET /api/health` | Pemeriksaan kesehatan layanan & status koneksi DB | Untuk monitoring *live deployment* |
 

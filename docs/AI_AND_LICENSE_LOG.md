@@ -8,7 +8,7 @@
 
 | Tanggal | Alat AI | Bagian yang Dibantu | Bentuk Verifikasi & Modifikasi Manusia |
 | :--- | :--- | :--- | :--- |
-| 10 Des 2026 | Gemini / Antigravity AI Assistant | Perumusan ide awal (*creative ideation*), kerangka arsitektur `packages/agent-core`, dan templat dokumentasi tim | Seluruh logika *orchestrator*, *approval gate*, unit test (`node --test`), serta pemilihan & penyempurnaan ide ditinjau, diuji, dan diputuskan oleh anggota tim `prikitiw`. |
+| 10 Des 2026 | Gemini / Antigravity AI Assistant | Perumusan ide awal (*creative ideation*), sidang dewan strategis 2 putaran, kerangka `RekonGuard` (`csvParser`, `reconciliationEngine`, `pdfGenerator`, `rekonTools`), generator dataset sintetis 180 resi, serta panduan wawancara & Google Form | Seluruh logika deterministik, dataset sintetis, unit/integration test (`9/9` lulus via `node --test`), serta keputusan mengunci `RekonGuard` ditinjau dan divalidasi oleh tim `prikitiw`. |
 | *TBD* | *Isi saat sprint...* | *...* | *...* |
 
 ---
