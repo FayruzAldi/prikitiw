@@ -24,10 +24,9 @@ Fondasi sistem dibangun langsung di atas **4 Pilar Wajib Agen AI** pada `package
 ---
 
 ## 3. Tech Stack
-- **Agent Core (`packages/agent-core/`):** Node.js 24 ESM (nol dependensi eksternal), Gemini `generateContent` REST Adapter + Deterministic Fallback Planner, `node:test` runner.
-- **Backend & Database (`apps/api/`):** *Slot siap diisi oleh Backend Engineer (khal)* — kontrak endpoint tersedia di [`apps/api/README.md`](./apps/api/README.md).
-- **Frontend & UI/UX (`apps/web/`):** *Slot siap diisi oleh Frontend & UI/UX Designer (Nafisah)* — kontrak komponen HITL tersedia di [`apps/web/README.md`](./apps/web/README.md).
-- **Arsitektur & Dokumentasi (`docs/`):** Mermaid Architecture, Team Workflow, Submission Checklist, AI & License Log, serta Ideation Dossier.
+- **Full-Stack Web & API Terpadu (`apps/web/`):** Next.js 15 (App Router, TypeScript), Tailwind CSS v4, Lucide Icons, Zod, Drizzle ORM + PostgreSQL (Neon/Supabase, dengan fallback *in-memory demo mode* otomatis bila `DATABASE_URL` kosong) — **1 deploy di Vercel**.
+- **Agent Core (`packages/agent-core/`):** Node.js 24 ESM (nol dependensi eksternal), Gemini `generateContent` REST Adapter + Deterministic Fallback Planner, Pure JS PDF 1.4 Generator, `node:test` runner.
+- **Arsitektur & Dokumentasi (`docs/`):** Mermaid Architecture, Team Workflow, Submission Checklist, AI & License Log, Ideation Dossier, serta Panduan Wawancara & Google Form ([`docs/RESEARCH_AND_GFORM.md`](./docs/RESEARCH_AND_GFORM.md)).
 
 ---
 
@@ -64,12 +63,20 @@ Salin `.env.example` menjadi `.env` sebelum menjalankan layanan penuh.
 git clone https://github.com/FayruzAldi/prikitiw.git
 cd prikitiw
 
-# 2. Siapkan environment variables (Windows PowerShell / Linux / macOS)
+# 2. Install seluruh dependensi monorepo
+npm install
+
+# 3. Siapkan environment variables (opsional jika pakai Demo Mode)
 cp .env.example .env
 
-# 3. Jalankan unit test Agent Core (4 Pilar Agen AI)
-node --test packages/agent-core/tests/*.test.js
+# 4. Jalankan unit & integration test Agent Core (9/9 test)
+npm test
+
+# 5. Jalankan aplikasi web & API terpadu secara lokal (http://localhost:3000)
+npm run dev
 ```
+
+> **Panduan Deploy 1-Klik di Vercel:** Buat proyek Vercel baru dari repo `FayruzAldi/prikitiw`, atur **Root Directory** ke `apps/web` (atau biarkan monorepo otomatis mendeteksi `@prikitiw/web`), lalu tambahkan `DATABASE_URL` & `GEMINI_API_KEY` bila perlu. Tanpa `DATABASE_URL` pun aplikasi tetap berjalan 100% di *Demo Mode*.
 
 ---
 

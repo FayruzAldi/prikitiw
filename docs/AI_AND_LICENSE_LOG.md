@@ -18,8 +18,12 @@
 | Nama Paket / Aset | Versi | Lisensi | Kegunaan di Proyek | Lokasi |
 | :--- | :--- | :--- | :--- | :--- |
 | Node.js Standard Library (`node:crypto`, `node:test`, `node:assert/strict`) | v24.x | MIT | Orkestrasi agen, UUID checkpoint, unit test | `packages/agent-core/` |
-| *TBD (Backend packages)* | - | - | Diisi oleh khal saat setup `apps/api` | `apps/api/` |
-| *TBD (Frontend packages & icons)* | - | - | Diisi oleh Nafisah saat setup `apps/web` | `apps/web/` |
+| `next`, `react`, `react-dom` | ^15.5.0 / ^19.0.0 | MIT | Framework full-stack App Router & UI | `apps/web/` |
+| `tailwindcss`, `@tailwindcss/postcss` | ^4.1.0 | MIT | Styling utilitas antarmuka | `apps/web/` |
+| `lucide-react` | ^0.511.0 | ISC | Ikon antarmuka | `apps/web/` |
+| `zod` | ^3.25.0 | MIT | Validasi payload API Route Handlers | `apps/web/` |
+| `drizzle-orm`, `drizzle-kit`, `postgres` | ^0.44 / ^0.31 / ^3.4 | Apache-2.0 / MIT | Skema ORM & koneksi PostgreSQL | `apps/web/` |
+| `clsx`, `tailwind-merge` | ^2.1.1 / ^3.3.0 | MIT | Utilitas penggabungan kelas CSS | `apps/web/` |
 
 ---
 

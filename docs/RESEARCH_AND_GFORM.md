@@ -143,3 +143,51 @@
 1. **Jangan hitung persentase dari total form mentah** jika ada responden yang memilih `"Tidak"` di Pertanyaan #1. Selalu nyatakan base responden aktifnya (misal: *"Dari 32 responden seller aktif yang disaring dari 38 pengisi..."*).
 2. **Cek baris kontradiksi:** Jika ada responden memilih *"Tidak pernah mengalami masalah"* di Pertanyaan #7 tetapi mengisi kerugian *"Rp500.000"* di Pertanyaan #8, catat perlakuan datanya di catatan metodologi (jangan dihapus diam-diam).
 3. **Laporkan angka jujur:** Sajikan 1 grafik batang horizontal untuk Pertanyaan #7 (jenis kebocoran yang paling sering dialami) dan 1 ringkasan temuan wawancara berkode `S01–S05`.
+
+---
+
+## BAGIAN E — Prompt Siap Paste untuk Fitur *"Help me create a form"* Google Forms
+
+Salin seluruh teks di bawah ini ke kolom *"Help me create a form"* di `forms.google.com`, lalu setelah klik *Insert*, aktifkan **"Buka bagian berdasarkan jawaban"** di Pertanyaan #1 agar pilihan `"Tidak"` langsung diarahkan ke **Kirim formulir**:
+
+```text
+Buatkan kuesioner Google Form dalam Bahasa Indonesia berjudul "Survei Pengelolaan Pencairan Dana & Kendala Klaim Selisih Ongkir/Retur Seller E-Commerce (Riset Tech League 2026)".
+
+Deskripsi form:
+"Halo rekan pelaku usaha online! Kami tim mahasiswa (prikitiw) sedang melakukan riset lapangan untuk kompetisi Software Development Tech League 2026 (GDGoC IPB University). Survei ini hanya memakan waktu 2–3 menit tentang pengalaman nyata mengecek pencairan dana (settlement), selisih ongkir, dan paket retur di marketplace. Seluruh jawaban bersifat anonim dan hanya digunakan secara agregat untuk riset akademik/kompetisi."
+
+Buat tepat 12 pertanyaan dengan tipe dan pilihan jawaban berikut:
+
+1. [Pilihan Ganda, Wajib] Apakah Anda saat ini aktif mengelola atau menjadi admin keuangan/operasional toko online di marketplace (Shopee, TikTok Shop, Tokopedia, Lazada)?
+Pilihan: Ya, pemilik / pengelola toko | Ya, staf admin operasional / keuangan toko | Tidak
+
+2. [Kotak Centang, Wajib] Platform marketplace apa saja yang aktif digunakan toko Anda saat ini?
+Pilihan: Shopee | TikTok Shop / Tokopedia | Lazada | Lainnya
+
+3. [Pilihan Ganda, Wajib] Rata-rata jumlah pesanan toko Anda dalam 1 minggu terakhir:
+Pilihan: Di bawah 30 pesanan/minggu | 30 – 100 pesanan/minggu | 101 – 300 pesanan/minggu | Di atas 300 pesanan/minggu
+
+4. [Pilihan Ganda, Wajib] Dalam 30 hari terakhir, seberapa sering toko Anda mencocokkan laporan penghasilan (Settlement) dengan mutasi rekening bank / catatan internal?
+Pilihan: Setiap hari | Seminggu sekali | Sebulan sekali (saat tutup buku) | Jarang / hampir tidak pernah dicek per resi | Tidak tahu / dikelola pihak lain
+
+5. [Pilihan Ganda, Wajib] Alat apa yang paling sering dipakai saat ini untuk mengecek pencairan dana & selisih potongan?
+Pilihan: Cek langsung di dashboard Seller Center tanpa ekspor | Ekspor CSV/Excel lalu hitung manual | Software akuntansi / omnichannel (Jubelio, Ginee, Mekari, dll.) | Tidak ada pengecekan khusus
+
+6. [Pilihan Ganda, Wajib] Saat ada paket retur berstatus "Terkirim ke Penjual" di kurir, bagaimana cara toko Anda memastikan barang fisiknya benar-benar masuk gudang?
+Pilihan: Scan barcode masuk ke sistem komputer/spreadsheet | Dicatat manual di buku tulis / grup WhatsApp | Dicek visual saja saat paket datang tanpa catatan khusus | Belum pernah mengalami paket retur
+
+7. [Kotak Centang, Wajib] Dalam 90 hari terakhir, kejadian mana saja yang PERNAH dialami toko Anda? (Pilih semua yang benar-benar terjadi)
+Pilihan: Potongan ongkir aktual lebih besar dari estimasi (selisih berat/volumetrik kurir) | Paket retur berstatus "terkirim balik", tetapi fisik barang tidak ditemukan / bermasalah | Pesanan berstatus "Selesai" tetapi dana pencairannya tertahan/belum masuk | Potongan biaya admin/layanan/program terasa lebih besar dari perkiraan | Tidak pernah mengalami masalah di atas dalam 90 hari terakhir
+
+8. [Pilihan Ganda, Wajib] Jika Anda mengalami salah satu kejadian di atas, kira-kira berapa total nilai kerugian atau selisih dana yang terjadi dalam 90 hari terakhir?
+Pilihan: Tidak mengalami kerugian / Rp0 | Di bawah Rp100.000 | Rp100.000 – Rp500.000 | Rp500.001 – Rp1.500.000 | Di atas Rp1.500.000 | Pernah terjadi, tetapi tidak sempat menghitung totalnya
+
+9. [Pilihan Ganda, Wajib] Apakah toko Anda pernah terlambat mengajukan komplain/banding ke marketplace atau kurir karena baru sadar setelah batas waktu (7–14 hari) habis?
+Pilihan: Ya, pernah lebih dari 1 kali | Ya, pernah 1 kali | Tidak pernah (selalu sempat klaim tepat waktu) | Tidak pernah mengalami masalah yang perlu diklaim
+
+10. [Skala Linear 1 sampai 5, Wajib] Seberapa merepotkan proses mengecek ulang ratusan baris laporan Order & Penghasilan untuk mencari selisih ongkir/retur secara manual? (1 = Tidak merepotkan sama sekali, 5 = Sangat merepotkan & menyita waktu)
+
+11. [Skala Linear 1 sampai 5, Wajib] Jika tersedia alat bantu yang menerima 2 file ekspor standar dari Seller Center (Order Report & Income/Settlement Report), lalu otomatis menandai resi bermasalah + sisa hari batas klaimnya, namun tetap meminta konfirmasi Anda sebelum mencatat piutang & mencetak PDF surat banding—berapa tingkat minat Anda mencobanya? (1 = Tidak berminat, 5 = Sangat berminat)
+
+12. [Jawaban Singkat, Opsional] Kontak WhatsApp / Email jika bersedia dihubungi untuk wawancara singkat (10–15 menit) atau akses uji coba gratis (tidak wajib diisi):
+```

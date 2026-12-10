@@ -94,6 +94,17 @@ export function createRekonGuardFallbackPlanner() {
   }));
 }
 
+function fromPrevious(context, key) {
+  const outputs = Object.values(context?.previousOutputs ?? {});
+  for (let i = outputs.length - 1; i >= 0; i -= 1) {
+    const out = outputs[i];
+    if (out && typeof out === 'object' && out[key] !== undefined) {
+      return out[key];
+    }
+  }
+  return undefined;
+}
+
 /**
  * Assemble a ready-to-run RekonGuard AgentOrchestrator with all 5 Domain Tools.
  */
@@ -107,8 +118,21 @@ export function createRekonGuardOrchestrator(options = {}) {
     name: 'parse_and_map_csv',
     description: 'Parse Order Report & Settlement Report CSV with adaptive schema mapping.',
     riskLevel: RiskLevel.LOW,
-    requiredArgs: ['orderCsv', 'settlementCsv'],
-    async execute({ orderCsv, settlementCsv }) {
+    requiredArgs: [],
+    async execute(args, context) {
+      const orderCsv =
+        typeof args.orderCsv === 'string' && args.orderCsv.includes('\n')
+          ? args.orderCsv
+          : context?.context?.orderCsv;
+      const settlementCsv =
+        typeof args.settlementCsv === 'string' && args.settlementCsv.includes('\n')
+          ? args.settlementCsv
+          : context?.context?.settlementCsv;
+
+      if (!orderCsv || !settlementCsv) {
+        throw new Error('Tool "parse_and_map_csv" missing required CSV data in args or context.');
+      }
+
       const parsedOrders = parseCsv(orderCsv);
       const parsedSettlements = parseCsv(settlementCsv);
 
@@ -161,8 +185,20 @@ export function createRekonGuardOrchestrator(options = {}) {
     name: 'reconcile_orders_and_settlement',
     description: 'Run deterministic financial reconciliation across orders and settlements.',
     riskLevel: RiskLevel.LOW,
-    requiredArgs: ['orders', 'settlements'],
-    async execute({ orders, settlements, config }) {
+    requiredArgs: [],
+    async execute(args, context) {
+      const orders =
+        Array.isArray(args.orders) && args.orders.length > 0
+          ? args.orders
+          : fromPrevious(context, 'orders');
+      const settlements =
+        Array.isArray(args.settlements) && args.settlements.length > 0
+          ? args.settlements
+          : fromPrevious(context, 'settlements');
+      const config = {
+        ...(args.config && typeof args.config === 'object' ? args.config : {}),
+        ...(context?.context?.reconcileConfig ?? {}),
+      };
       return reconcileMarketplaceData({ orders, settlements, config });
     },
   });
@@ -172,8 +208,15 @@ export function createRekonGuardOrchestrator(options = {}) {
     name: 'prioritize_sla_disputes',
     description: 'Filter claimable anomalies, sort by SLA urgency, and separate physical-check items.',
     riskLevel: RiskLevel.LOW,
-    requiredArgs: ['anomalies'],
-    async execute({ anomalies, minClaimAmount = 15000 }) {
+    requiredArgs: [],
+    async execute(args, context) {
+      const anomalies =
+        Array.isArray(args.anomalies) && args.anomalies.length > 0
+          ? args.anomalies
+          : fromPrevious(context, 'anomalies') ?? [];
+      const minClaimAmount = Number(
+        args.minClaimAmount ?? context?.context?.reconcileConfig?.minClaimAmount ?? 15000
+      );
       const eligible = anomalies.filter((a) => a.claimAmount >= minClaimAmount);
       const prioritizedCases = [...eligible].sort((a, b) => {
         if (a.slaDaysRemaining !== b.slaDaysRemaining) {
@@ -204,8 +247,14 @@ export function createRekonGuardOrchestrator(options = {}) {
     name: 'generate_dispute_package',
     description: 'Generate draft dispute ticket, balanced accounting journal draft, and draft PDF.',
     riskLevel: RiskLevel.MEDIUM,
-    requiredArgs: ['storeName', 'auditPeriod', 'prioritizedCases'],
-    async execute({ storeName, auditPeriod, prioritizedCases }) {
+    requiredArgs: [],
+    async execute(args, context) {
+      const storeName = args.storeName || context?.context?.storeName || 'Langkah Lokal Bandung';
+      const auditPeriod = args.auditPeriod || context?.context?.auditPeriod || '1-7 Des 2026';
+      const prioritizedCases =
+        Array.isArray(args.prioritizedCases) && args.prioritizedCases.length > 0
+          ? args.prioritizedCases
+          : fromPrevious(context, 'prioritizedCases') ?? [];
       const ticketId = `RG-DSP-${randomUUID().slice(0, 8).toUpperCase()}`;
       const totalProposedClaimRp = prioritizedCases.reduce((sum, item) => sum + item.claimAmount, 0);
 
@@ -242,18 +291,20 @@ export function createRekonGuardOrchestrator(options = {}) {
     description:
       'Commit approved disputes to ledger, post balanced adjustment journal, render final PDF, and dispatch ticket.',
     riskLevel: RiskLevel.HIGH,
-    requiredArgs: ['ticketId', 'storeName', 'auditPeriod', 'cases'],
-    async execute({
-      ticketId,
-      storeName,
-      auditPeriod,
-      cases,
-      excludedOrderIds = [],
-      editedAmounts = {},
-      physicalVerificationNotes = {},
-      approver = 'Admin Keuangan',
-      approvalNote = '',
-    }) {
+    requiredArgs: [],
+    async execute(args, context) {
+      const ticketId = args.ticketId || fromPrevious(context, 'ticketId') || `RG-DSP-${randomUUID().slice(0, 8).toUpperCase()}`;
+      const storeName = args.storeName || context?.context?.storeName || 'Langkah Lokal Bandung';
+      const auditPeriod = args.auditPeriod || context?.context?.auditPeriod || '1-7 Des 2026';
+      const cases =
+        Array.isArray(args.cases) && args.cases.length > 0
+          ? args.cases
+          : fromPrevious(context, 'cases') ?? [];
+      const excludedOrderIds = args.excludedOrderIds ?? [];
+      const editedAmounts = args.editedAmounts ?? {};
+      const physicalVerificationNotes = args.physicalVerificationNotes ?? {};
+      const approver = args.approver || context?.context?.actor || 'Admin Keuangan';
+      const approvalNote = args.approvalNote ?? '';
       const excludedSet = new Set(excludedOrderIds);
       const approvedCases = [];
 

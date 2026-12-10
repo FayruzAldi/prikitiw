@@ -1,20 +1,19 @@
-# `apps/web` — Kontrak Frontend & UI/UX Transparansi Agen (Nafisah)
+# `apps/web` — Aplikasi Full-Stack Terpadu `RekonGuard` (khal + Nafisah)
 
-Direktori ini menjadi ruang kerja **Nafisah Isbarsani (Frontend & UI/UX Designer)** untuk membangun antarmuka aplikasi yang utuh (*working software*) serta aset visual lomba.
+Aplikasi **Next.js 15 (App Router)** terpadu (1-deploy di Vercel) yang menggabungkan antarmuka pengguna (`Nafisah`) dan API Routes + Drizzle PostgreSQL (`khal`) di atas `@prikitiw/agent-core` (`Aldiansyah`).
 
-## Komponen UI Wajib untuk Transparansi Agen AI
-Penilaian juri meninjau kejelasan kolaborasi manusia-agen (*Human-in-the-Loop*). Pastikan antarmuka memiliki minimal 4 elemen berikut:
+## Pembagian Wilayah Kerja di `apps/web/`
 
-1. **Task Decomposition & Reasoning Timeline:** Menampilkan rencana sub-tugas yang dihasilkan `planner`, status tiap langkah (`PENDING`, `RUNNING`, `AWAITING_APPROVAL`, `COMPLETED`, `REJECTED`), dan alasan (*rationale*) agen.
-2. **Tool Execution Panel:** Menampilkan input/output nyata dari setiap tool yang dipanggil agen (bukan sekadar teks *chat* biasa).
-3. **Human-in-the-Loop *Physical-Truth* Approval Gate Modal/Drawer:** Muncul saat `run.status === 'AWAITING_APPROVAL'`. Menampilkan:
-   - Daftar anomali terurut berdasarkan *countdown* SLA (7–14 hari) dan flag kurir/SKU bermasalah.
-   - **Checklist Verifikasi Fisik Gudang** khusus item `RETURN_PHYSICAL_CHECK` (pengguna bisa mencentang retur yang fisiknya ternyata sudah tiba agar masuk `excludedOrderIds`).
-   - Kolom edit nominal klaim (`editedAmounts`) dan catatan verifikasi (`physicalVerificationNotes`).
-   - Tombol tegas **Approve, Commit Ledger & Download PDF**, atau **Reject**.
-4. **Immutable Audit Log Viewer:** Menampilkan riwayat kronologis siapa memutuskan apa, kapan, dan dengan parameter akhir apa.
+| Anggota | Direktori / Berkas | Tanggung Jawab |
+| :--- | :--- | :--- |
+| **khal** *(Backend, DB & DevOps)* | `src/app/api/**`, `src/db/**`, `src/server/**`, `drizzle.config.ts` | Menghubungkan persistence PostgreSQL (Neon/Supabase via `DATABASE_URL`), menjaga *live deployment* Vercel aktif hingga min. 19 Jan 2027, dan merawat `README.md`. |
+| **Nafisah Isbarsani** *(Frontend & UI/UX)* | `src/components/**`, `src/app/page.tsx`, `src/app/globals.css` | Mempercantik UI *Task Decomposition*, *KPI Summary*, *Physical-Truth HITL Approval Gate*, dan *Audit Log Viewer*, serta membuat Poster 4:5 (`1080x1350 px`) + Pitch Deck Final. |
 
-## Spesifikasi Teknis Poster Karya (Preliminary & Voting)
-- **Format & Rasio:** Potret (vertikal), rasio **4:5**, resolusi **$1080 \times 1350$ piksel** (`.jpg` atau `.png`, maks **5 MB**).
-- **Penamaan Berkas:** `SoftDev_prikitiw_Aldiansyah Fayruz_Poster.jpg` (atau `.png`).
-- **Konten Wajib:** Identitas tim (`prikitiw`), judul karya, ringkasan arsitektur/fitur, tangkapan layar aplikasi, serta **QR Code** menuju tautan preview tanpa login yang aktif minimal hingga **19 Januari 2027**.
+## Endpoint API Terpadu yang Sudah Tersedia
+- `GET /api/health` — Cek kesehatan layanan & mode storage (`postgres` / `in-memory-demo`)
+- `GET /api/sample` — Info dataset sintetis 180 resi (`Langkah Lokal Bandung` W49)
+- `GET /api/agent/runs` & `POST /api/agent/runs` — Mulai audit (`useSample: true` atau upload 2 CSV)
+- `GET /api/agent/runs/[runId]` — Ambil detail status run & `auditLog`
+- `POST /api/agent/approvals/[approvalId]/decision` — Kirim keputusan `APPROVE`/`REJECT`, `excludedOrderIds`, `editedAmounts`, & `physicalVerificationNotes`
+- `GET /api/disputes/[ticketId]/pdf` — Unduh/tampilkan PDF Paket Bukti Banding resmi
+- `GET /api/webhooks/mock-receiver` & `POST /api/webhooks/mock-receiver` — Inspeksi *webhook dispatch receipt*

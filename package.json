@@ -1,0 +1,22 @@
+{
+  "name": "prikitiw-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RekonGuard by Tim prikitiw — Tech League 2026 (GDGoC IPB University)",
+  "workspaces": [
+    "apps/web",
+    "packages/agent-core"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @prikitiw/web run dev",
+    "build": "npm --workspace @prikitiw/web run build",
+    "start": "npm --workspace @prikitiw/web run start",
+    "test": "npm --workspace @prikitiw/agent-core run test",
+    "db:push": "npm --workspace @prikitiw/web run db:push",
+    "generate:sample": "node packages/agent-core/scripts/generateSampleData.js"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
