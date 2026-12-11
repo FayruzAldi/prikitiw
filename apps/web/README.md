@@ -17,3 +17,17 @@ Aplikasi **Next.js 15 (App Router)** terpadu (1-deploy di Vercel) yang menggabun
 - `POST /api/agent/approvals/[approvalId]/decision` — Kirim keputusan `APPROVE`/`REJECT`, `excludedOrderIds`, `editedAmounts`, & `physicalVerificationNotes`
 - `GET /api/disputes/[ticketId]/pdf` — Unduh/tampilkan PDF Paket Bukti Banding resmi
 - `GET /api/webhooks/mock-receiver` & `POST /api/webhooks/mock-receiver` — Inspeksi *webhook dispatch receipt*
+
+## Design System — Swiss Editorial Ledger (*Soft Neo-Brutalist Fintech*)
+Acuan konsisten untuk UI Web, **Poster Karya (4:5, `1080×1350 px`)**, dan **Pitch Deck Final**:
+
+| Token | Nilai | Kegunaan |
+| :--- | :--- | :--- |
+| **Canvas (Warm Paper)** | `#F7F6F2` | Latar halaman & latar poster |
+| **Surface (Pure White)** | `#FFFFFF` | Kartu KPI, tabel, panel audit log |
+| **Carbon Ink** | `#111827` | Teks utama, border `.brutal-gate` & `.brutal-btn` (`3px 3px 0 #111827`) |
+| **Muted Ink** | `#52525B` | Label sekunder & metadata |
+| **Ledger Emerald** | `#047857` (bg `#ECFDF5`) | Tombol Approve, status `COMPLETED`, Audit Bersih |
+| **Signal Amber** | `#B45309` (bg `#FEF3C7`) | Pita header *Physical-Truth Approval Gate* & sorotan baris retur |
+| **Audit Crimson** | `#B91C1C` (bg `#FEF2F2`) | Angka potensi kebocoran & badge SLA `CRITICAL` |
+| **Fonts** | `Space Grotesk` + `JetBrains Mono` (`tabular-nums`) | Heading/UI & angka Rupiah/Resi/Log |

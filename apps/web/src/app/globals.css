@@ -1,7 +1,42 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #f7f6f2;
+  color: #111827;
+  font-family: var(--font-sans);
+}
+
+.ledger-card {
+  background-color: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+}
+
+.brutal-gate {
+  background-color: #ffffff;
+  border: 1.5px solid #111827;
+  border-radius: 6px;
+  box-shadow: 4px 4px 0px #111827;
+}
+
+.brutal-btn {
+  border: 1.5px solid #111827;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0px #111827;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.brutal-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #111827;
+}
+
+.brutal-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #111827;
 }
