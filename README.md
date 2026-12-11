@@ -24,7 +24,7 @@ Fondasi sistem dibangun langsung di atas **4 Pilar Wajib Agen AI** pada `package
 ---
 
 ## 3. Tech Stack
-- **Full-Stack Web & API Terpadu (`apps/web/`):** Next.js 15 (App Router, TypeScript), Tailwind CSS v4, Lucide Icons, Zod, Drizzle ORM + PostgreSQL (Neon/Supabase, dengan fallback *in-memory demo mode* otomatis bila `DATABASE_URL` kosong) — **1 deploy di Vercel**.
+- **Full-Stack Web & API Terpadu (`apps/web/`):** Next.js 15 (App Router, TypeScript), Tailwind CSS v4 (Design System *Warm Earth Fintech* di [`design-system/MASTER.md`](./design-system/MASTER.md)), Lucide Icons, Zod, Drizzle ORM + PostgreSQL (Neon/Supabase berindeks, dengan fallback *in-memory demo mode* otomatis bila `DATABASE_URL` kosong), REST API v1 terstruktur (`/api/v1/*`) — **1 deploy di Vercel**.
 - **Agent Core (`packages/agent-core/`):** Node.js 24 ESM (nol dependensi eksternal), Gemini `generateContent` REST Adapter + Deterministic Fallback Planner, Pure JS PDF 1.4 Generator, `node:test` runner.
 - **Arsitektur & Dokumentasi (`docs/`):** Mermaid Architecture, Team Workflow, Submission Checklist, AI & License Log, Ideation Dossier, serta Panduan Wawancara & Google Form ([`docs/RESEARCH_AND_GFORM.md`](./docs/RESEARCH_AND_GFORM.md)).
 

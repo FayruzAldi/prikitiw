@@ -1,18 +1,26 @@
-import type { Metadata } from 'next';
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-mono',
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#ECE8E0',
+};
 
 export const metadata: Metadata = {
   title: 'RekonGuard — Agen Auditor Rekonsiliasi & Sengketa Dana | Tim prikitiw',
@@ -26,8 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+    <html lang="id" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-dvh antialiased selection:bg-[#C4421A]/20 selection:text-[#221A15]">
+        {children}
+      </body>
     </html>
   );
 }
