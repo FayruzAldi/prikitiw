@@ -3,15 +3,25 @@
 import React from 'react';
 import { CheckCircle2, FileDown, GitBranch, RotateCcw, XCircle } from 'lucide-react';
 import type { AgentRun } from '@prikitiw/agent-core';
+import { openOrDownloadPdf } from '@/lib/pdfBlob';
 
 export interface CompletedDecisionData {
   run: AgentRun;
   ticketId: string | null;
   pdfDownloadUrl: string | null;
+  pdfBase64?: string | null;
+  pdfFileName?: string | null;
+  committedCases?: Array<{
+    orderId: string;
+    type: string;
+    claimAmount: number;
+    physicalVerificationNote?: string;
+  }>;
   journalEntry: {
     journalId: string;
     totalDebit: number;
     totalCredit: number;
+    postedBy?: string;
     lines: Array<{ account: string; debit: number; credit: number }>;
   } | null;
   webhookReceipt: Record<string, unknown> | null;
@@ -52,7 +62,7 @@ export default function StepComplete({
           <div>
             <h1 className="text-lg font-semibold text-[#1F1A17]">Pengajuan Banding Dibatalkan</h1>
             <p className="mt-1 text-sm text-[#635B54]">
-              Sesuai keputusan Anda, tidak ada surat banding PDF maupun jurnal akuntansi yang diterbitkan. Seluruh riwayat keputusan tetap tercatat di Jejak Agen AI.
+              Sesuai keputusan Anda, tidak ada surat banding PDF maupun jurnal akuntansi yang diterbitkan.
             </p>
           </div>
         </div>
@@ -72,7 +82,7 @@ export default function StepComplete({
             className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4F1EA]"
           >
             <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>Lihat Jejak Agen AI</span>
+            <span>Lihat Ringkasan Agen</span>
           </button>
         </div>
       </div>
@@ -89,7 +99,7 @@ export default function StepComplete({
               Laporan Bersih — Tidak Ada Kebocoran Dana (0 Selisih)
             </h1>
             <p className="mt-1 text-sm text-[#635B54]">
-              Seluruh {summary?.totalOrdersScanned ?? 0} pesanan pada laporan Anda cocok dengan dana pencairan. Tidak ada selisih ongkir, potongan berlebih, atau retur bermasalah yang perlu diajukan banding.
+              Seluruh {summary?.totalOrdersScanned ?? 0} pesanan pada laporan Anda cocok dengan dana pencairan. Tidak ada selisih ongkir, potongan berlebih, atau retur bermasalah.
             </p>
           </div>
         </div>
@@ -109,7 +119,7 @@ export default function StepComplete({
             className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4F1EA]"
           >
             <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>Lihat Jejak Agen AI</span>
+            <span>Lihat Ringkasan Agen</span>
           </button>
         </div>
       </div>
@@ -117,15 +127,15 @@ export default function StepComplete({
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-xl border border-[#E4DFD5] bg-[#E8F3ED] p-6 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col gap-4 rounded-xl border border-[#E4DFD5] bg-[#E8F3ED] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#1E6B45]" strokeWidth={1.5} />
           <div>
-            <h1 className="text-xl font-semibold text-[#1F1A17]">
+            <h1 className="text-lg font-semibold text-[#1F1A17] sm:text-xl">
               Surat Banding PDF &amp; Jurnal Pembukuan Selesai Dibuat
             </h1>
-            <p className="mt-1 text-sm text-[#635B54]">
+            <p className="mt-1 text-xs text-[#635B54] sm:text-sm">
               Nomor Tiket:{' '}
               <strong className="font-mono text-[#1F1A17]">
                 {decisionData?.ticketId ?? '-'}
@@ -135,16 +145,21 @@ export default function StepComplete({
           </div>
         </div>
 
-        {decisionData?.pdfDownloadUrl && (
-          <a
-            href={decisionData.pdfDownloadUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#1E6B45] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#175536]"
+        {(decisionData?.pdfBase64 || decisionData?.pdfDownloadUrl) && (
+          <button
+            type="button"
+            onClick={() =>
+              openOrDownloadPdf({
+                pdfBase64: decisionData?.pdfBase64,
+                pdfFileName: decisionData?.pdfFileName,
+                fallbackUrl: decisionData?.pdfDownloadUrl,
+              })
+            }
+            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E6B45] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#175536]"
           >
             <FileDown className="h-4 w-4" strokeWidth={1.5} />
             <span>Unduh Surat Banding (PDF)</span>
-          </a>
+          </button>
         )}
       </div>
 
@@ -188,9 +203,18 @@ export default function StepComplete({
             <p className="mt-0.5 text-xs text-[#635B54]">
               Bukti eksekusi sistem keluar setelah Anda menekan Setujui.
             </p>
-            <pre className="mt-3 overflow-x-auto rounded-lg border border-[#E4DFD5] bg-white p-3 font-mono text-[11px] text-[#1F1A17]">
-              {JSON.stringify(decisionData.webhookReceipt, null, 2)}
-            </pre>
+            <div className="mt-3 space-y-2 rounded-lg border border-[#E4DFD5] bg-white p-3.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#635B54]">Nomor Tanda Terima</span>
+                <span className="font-mono font-semibold text-[#1F1A17]">
+                  {String(decisionData.webhookReceipt.receiptId ?? '-')}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#635B54]">Status Pengiriman</span>
+                <span className="font-medium text-[#1E6B45]">Berhasil Terkirim</span>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -210,7 +234,7 @@ export default function StepComplete({
           className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4F1EA]"
         >
           <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
-          <span>Lihat Jejak Agen AI</span>
+          <span>Lihat Ringkasan Agen</span>
         </button>
       </div>
     </div>

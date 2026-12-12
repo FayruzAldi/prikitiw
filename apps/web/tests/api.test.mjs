@@ -138,7 +138,32 @@ async function main() {
     const cleanJson = await cleanRes.json();
     assert.equal(cleanJson.data.run.status, 'COMPLETED');
 
-    console.log('ALL 10 API INTEGRATION CHECKS PASSED');
+    // 11. Cross-Lambda Serverless Rehydration via runSnapshot (simulates fresh Lambda container)
+    const crossRunId = 'serverless-rehydrated-run-001';
+    const crossApprovalId = 'serverless-rehydrated-approval-001';
+    const clonedSnap = structuredClone(run);
+    clonedSnap.runId = crossRunId;
+    clonedSnap.pendingApproval.runId = crossRunId;
+    clonedSnap.pendingApproval.approvalId = crossApprovalId;
+
+    const rehydrateRes = await fetch(`${BASE}/api/v1/approvals/${crossApprovalId}/decision`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        runId: crossRunId,
+        decision: 'APPROVE',
+        actor: 'Serverless Test',
+        runSnapshot: clonedSnap,
+      }),
+    });
+    assert.equal(rehydrateRes.status, 200);
+    const rehydrateJson = await rehydrateRes.json();
+    assert.equal(rehydrateJson.data.run.status, 'COMPLETED');
+    assert.ok(typeof rehydrateJson.data.pdfBase64 === 'string' && rehydrateJson.data.pdfBase64.length > 100);
+    const rehydratedPdf = Buffer.from(rehydrateJson.data.pdfBase64, 'base64').toString('latin1');
+    assert.ok(rehydratedPdf.startsWith('%PDF-1.4'));
+
+    console.log('ALL 11 API INTEGRATION CHECKS PASSED');
   } finally {
     spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
   }

@@ -29,6 +29,10 @@ export const rekonRepository = {
     return getRekonRuntime().orchestrator;
   },
 
+  getApprovalGate() {
+    return getRekonRuntime().approvalGate;
+  },
+
   getWebhookInbox(): MockWebhookEntry[] {
     return getRekonRuntime().mockWebhookInbox;
   },

@@ -183,10 +183,28 @@ export const rekonService = {
       editedAmounts: Record<string, number>;
       physicalVerificationNotes: Record<string, string>;
       approvalNote: string;
+      runSnapshot?: Record<string, unknown>;
     }
   ) {
     const orchestrator = rekonRepository.getOrchestrator();
-    const existingRun = orchestrator.getRun(input.runId);
+    const approvalGate = rekonRepository.getApprovalGate();
+    let existingRun = orchestrator.getRun(input.runId);
+
+    // Rehydrate run & pending approval ticket across stateless serverless Lambda containers
+    if (!existingRun && input.runSnapshot) {
+      const snap = input.runSnapshot as unknown as import('@prikitiw/agent-core').AgentRun;
+      if (
+        snap &&
+        snap.runId === input.runId &&
+        snap.status === 'AWAITING_APPROVAL' &&
+        snap.pendingApproval?.approvalId === approvalId
+      ) {
+        orchestrator.runs.set(input.runId, structuredClone(snap));
+        approvalGate.tickets.set(approvalId, structuredClone(snap.pendingApproval));
+        existingRun = orchestrator.getRun(input.runId);
+      }
+    }
+
     if (!existingRun) {
       throw new NotFoundError(`Run "${input.runId}" tidak ditemukan.`);
     }
@@ -226,11 +244,18 @@ export const rekonService = {
       | Record<string, unknown>
       | undefined;
     const ticketId = typeof stepOutput?.ticketId === 'string' ? stepOutput.ticketId : null;
+    const pdfRecord = ticketId ? rekonRepository.getPdfByTicket(ticketId) : null;
+    const committedCases = ticketId
+      ? rekonRepository.getStore().disputeLedger.filter((d) => d.ticketId === ticketId)
+      : [];
 
     return {
       run,
       ticketId,
       pdfDownloadUrl: ticketId ? `/api/v1/disputes/${ticketId}/pdf` : null,
+      pdfBase64: pdfRecord?.pdfBase64 ?? null,
+      pdfFileName: pdfRecord?.fileName ?? null,
+      committedCases,
       journalEntry: ticketId ? rekonRepository.getJournalByTicket(ticketId) : null,
       webhookReceipt: stepOutput?.webhookReceipt ?? null,
     };

@@ -4,6 +4,7 @@ import {
   createRekonGuardOrchestrator,
   createRekonGuardStore,
   type AgentOrchestrator,
+  type ApprovalGate,
   type RekonStore,
 } from '@prikitiw/agent-core';
 
@@ -17,6 +18,7 @@ export interface MockWebhookEntry {
 
 interface RekonRuntime {
   orchestrator: AgentOrchestrator;
+  approvalGate: ApprovalGate;
   store: RekonStore;
   mockWebhookInbox: MockWebhookEntry[];
 }
@@ -62,7 +64,7 @@ export function getRekonRuntime(): RekonRuntime {
     const store = createRekonGuardStore();
     const mockWebhookInbox: MockWebhookEntry[] = [];
 
-    const { orchestrator } = createRekonGuardOrchestrator({
+    const { orchestrator, approvalGate } = createRekonGuardOrchestrator({
       store,
       geminiApiKey: process.env.GEMINI_API_KEY ?? '',
       allowFallback: process.env.AGENT_OFFLINE_FALLBACK !== 'false',
@@ -88,6 +90,7 @@ export function getRekonRuntime(): RekonRuntime {
 
     globalForRuntime.__rekonGuardRuntime = {
       orchestrator,
+      approvalGate,
       store,
       mockWebhookInbox,
     };

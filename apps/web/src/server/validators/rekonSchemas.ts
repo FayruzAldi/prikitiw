@@ -39,6 +39,7 @@ export const DecisionSchema = z.object({
     .optional()
     .default({}),
   approvalNote: z.string().max(400).transform(sanitizeText).optional().default(''),
+  runSnapshot: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const PaginationSchema = z.object({

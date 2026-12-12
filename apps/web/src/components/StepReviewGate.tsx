@@ -53,7 +53,7 @@ export default function StepReviewGate({
   const [searchQuery, setSearchQuery] = useState('');
 
   const reconcileStep = run.steps.find((s) => s.toolName === 'reconcile_orders_and_settlement');
-  const summary = (reconcileStep?.output as {
+  const summary = reconcileStep?.output as {
     summary?: {
       totalOrdersScanned: number;
       totalAnomalies: number;
@@ -61,7 +61,7 @@ export default function StepReviewGate({
       criticalSlaCount: number;
     };
     flaggedCouriers?: Array<{ courier: string; anomalyCount: number }>;
-  } | null);
+  } | null;
 
   const proposedCases = useMemo(() => {
     const raw = run.pendingApproval?.proposedArgs?.cases;
@@ -121,10 +121,10 @@ export default function StepReviewGate({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#1F1A17]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#1F1A17] sm:text-2xl">
             Periksa Temuan &amp; Konfirmasi Fisik
           </h1>
-          <p className="mt-1 text-sm text-[#635B54]">
+          <p className="mt-1 text-xs text-[#635B54] sm:text-sm">
             {storeName} • Periode {auditPeriod} • Pemeriksa: {actorName}
           </p>
         </div>
@@ -139,47 +139,47 @@ export default function StepReviewGate({
         </button>
       </div>
 
-      {/* Flat 4-Column Accounting Strip (divided by hairlines, no nested boxes) */}
-      <div className="grid divide-y divide-[#E4DFD5] rounded-xl border border-[#E4DFD5] bg-[#F4F1EA]/50 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="p-4">
-          <div className="text-xs text-[#635B54]">Total Klaim Diajukan</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#C2410C]">
+      {/* Flat 4-Column Accounting Strip */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-[#E4DFD5] rounded-xl border border-[#E4DFD5] bg-[#F4F1EA]/50 sm:grid-cols-4 sm:divide-y-0">
+        <div className="p-3.5 sm:p-4">
+          <div className="text-[11px] text-[#635B54] sm:text-xs">Total Klaim Diajukan</div>
+          <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#C2410C] sm:text-2xl">
             {formatRupiah(approvedTotalPreview)}
           </div>
           <div className="mt-0.5 text-[11px] text-[#635B54]">
-            {approvedCases.length} dari {proposedCases.length} temuan dipilih
+            {approvedCases.length} dari {proposedCases.length} temuan
           </div>
         </div>
 
-        <div className="p-4">
-          <div className="text-xs text-[#635B54]">Pesanan Dipindai</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1F1A17]">
+        <div className="p-3.5 sm:p-4">
+          <div className="text-[11px] text-[#635B54] sm:text-xs">Pesanan Dipindai</div>
+          <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#1F1A17] sm:text-2xl">
             {summary?.summary?.totalOrdersScanned ?? 0}
           </div>
           <div className="mt-0.5 text-[11px] text-[#635B54]">
-            {summary?.summary?.totalAnomalies ?? proposedCases.length} pesanan berselisih
+            {summary?.summary?.totalAnomalies ?? proposedCases.length} berselisih
           </div>
         </div>
 
-        <div className="p-4">
-          <div className="text-xs text-[#635B54]">Batas Klaim Mendesak</div>
-          <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1F1A17]">
+        <div className="p-3.5 sm:p-4">
+          <div className="text-[11px] text-[#635B54] sm:text-xs">Batas Klaim Mendesak</div>
+          <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#1F1A17] sm:text-2xl">
             {summary?.summary?.criticalSlaCount ?? 0} kasus
           </div>
           <div className="mt-0.5 text-[11px] text-[#635B54]">Sisa waktu &le; 3 hari</div>
         </div>
 
-        <div className="p-4">
-          <div className="text-xs text-[#635B54]">Kurir Perlu Perhatian</div>
-          <div className="mt-1 text-lg font-semibold text-[#1F1A17]">
+        <div className="p-3.5 sm:p-4">
+          <div className="text-[11px] text-[#635B54] sm:text-xs">Kurir Bermasalah</div>
+          <div className="mt-1 truncate text-base font-semibold text-[#1F1A17] sm:text-lg">
             {summary?.flaggedCouriers?.[0]
               ? summary.flaggedCouriers[0].courier
-              : 'Tidak ada pola berulang'}
+              : 'Normal'}
           </div>
           <div className="mt-0.5 text-[11px] text-[#635B54]">
             {summary?.flaggedCouriers?.[0]
               ? `${summary.flaggedCouriers[0].anomalyCount} pesanan selisih`
-              : 'Distribusi kurir normal'}
+              : 'Tidak ada pola berulang'}
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function StepReviewGate({
               );
             })}
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#635B54]">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#635B54]">
             {categoryShares.map((seg) =>
               seg.amount > 0 ? (
                 <span key={seg.type} className="inline-flex items-center gap-1.5">
@@ -221,13 +221,13 @@ export default function StepReviewGate({
 
       {/* Calm Warehouse Verification Guidance */}
       {hasReturnCases && (
-        <div className="rounded-lg border border-[#E4DFD5] bg-[#FAF0DC]/60 px-4 py-3 text-xs text-[#1F1A17]">
-          <strong>Perlu Cek Gudang:</strong> Baris berwarna kuning muda adalah paket retur yang tercatat sudah terkirim balik. Centang kolom paling kiri (<em>Barang Ada</em>) jika fisiknya ternyata sudah ada di rak gudang Anda agar tidak ikut diklaim.
+        <div className="rounded-lg border border-[#E4DFD5] bg-[#FAF0DC]/60 px-4 py-3 text-xs leading-relaxed text-[#1F1A17]">
+          <strong>Perlu Cek Gudang:</strong> Baris berwarna kuning muda adalah paket retur yang tercatat sudah terkirim balik. Centang <em>Barang Ada</em> jika fisiknya sudah ada di rak gudang Anda agar tidak ikut diklaim.
         </div>
       )}
 
       {/* Filter & Search Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'ALL', label: `Semua (${proposedCases.length})` },
@@ -262,13 +262,107 @@ export default function StepReviewGate({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari nomor pesanan atau resi..."
             aria-label="Cari nomor pesanan atau resi"
-            className="min-h-[38px] w-full rounded-lg border border-[#E4DFD5] bg-white py-1.5 pr-3 pl-8 text-xs text-[#1F1A17]"
+            className="min-h-[40px] w-full rounded-lg border border-[#E4DFD5] bg-white py-1.5 pr-3 pl-8 text-xs text-[#1F1A17]"
           />
         </div>
       </div>
 
-      {/* Full-Width Clean Accounting Table */}
-      <div className="overflow-x-auto rounded-xl border border-[#E4DFD5]">
+      {/* Mobile List View (< md) — Zero Horizontal Scroll */}
+      <div className="space-y-3 md:hidden">
+        {filteredCases.map((item) => {
+          const isExcluded = Boolean(excludedIds[item.orderId]);
+          const currentAmount = editedAmounts[item.orderId] ?? item.claimAmount;
+          const isReturn = item.type === 'RETURN_PHYSICAL_CHECK';
+
+          return (
+            <div
+              key={`mob-${item.orderId}-${item.type}`}
+              className={`rounded-xl border border-[#E4DFD5] p-4 ${
+                isExcluded
+                  ? 'bg-zinc-50 opacity-60'
+                  : isReturn
+                    ? 'bg-[#FAF0DC]/35'
+                    : 'bg-white'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-mono">
+                  <div className="text-xs font-semibold text-[#1F1A17]">{item.orderId}</div>
+                  <div className="text-[11px] text-[#635B54]">
+                    {item.trackingNumber || '-'} • {item.courier || '-'}
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    URGENCY_CLASS[item.urgency] ?? URGENCY_CLASS.MEDIUM
+                  }`}
+                >
+                  {item.slaDaysRemaining} hari lagi
+                </span>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-3">
+                <span className="rounded bg-[#F4F1EA] px-2 py-0.5 text-[11px] font-medium text-[#1F1A17]">
+                  {TYPE_LABEL[item.type] ?? item.type}
+                </span>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-[#635B54]">Rp</span>
+                  <input
+                    type="number"
+                    aria-label={`Nominal klaim ${item.orderId}`}
+                    disabled={isExcluded}
+                    value={currentAmount}
+                    onChange={(e) =>
+                      setEditedAmounts((prev) => ({
+                        ...prev,
+                        [item.orderId]: Math.max(0, Number(e.target.value)),
+                      }))
+                    }
+                    className="min-h-[38px] w-28 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1 text-right font-mono text-xs tabular-nums disabled:bg-zinc-100"
+                  />
+                </div>
+              </div>
+
+              <p className="mt-2 text-xs leading-relaxed text-[#635B54]">{item.evidence}</p>
+
+              {isReturn && (
+                <input
+                  type="text"
+                  placeholder="Catatan cek rak gudang (mis. Rak B2 kosong)"
+                  value={physicalNotes[item.orderId] ?? ''}
+                  onChange={(e) =>
+                    setPhysicalNotes((prev) => ({
+                      ...prev,
+                      [item.orderId]: e.target.value,
+                    }))
+                  }
+                  className="mt-2.5 min-h-[38px] w-full rounded-md border border-[#E4DFD5] bg-white px-3 py-1.5 text-xs text-[#1F1A17]"
+                />
+              )}
+
+              <label className="mt-2.5 flex min-h-[40px] cursor-pointer items-center gap-2 border-t border-[#E4DFD5] pt-2.5 text-xs font-medium text-[#1F1A17]">
+                <input
+                  type="checkbox"
+                  checked={isExcluded}
+                  onChange={(e) =>
+                    setExcludedIds((prev) => ({ ...prev, [item.orderId]: e.target.checked }))
+                  }
+                  className="h-4 w-4 rounded border-[#635B54] accent-[#1F1A17]"
+                />
+                <span>
+                  {isReturn
+                    ? 'Barang fisik sudah ada di gudang (kecualikan)'
+                    : 'Kecualikan pesanan ini dari klaim'}
+                </span>
+              </label>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Full-Width Accounting Table (md+) */}
+      <div className="hidden overflow-x-auto rounded-xl border border-[#E4DFD5] md:block">
         <table className="w-full min-w-[780px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#E4DFD5] bg-[#F4F1EA] text-[11px] font-semibold text-[#635B54]">
@@ -376,8 +470,8 @@ export default function StepReviewGate({
         </table>
       </div>
 
-      {/* Sticky Bottom Confirmation Bar */}
-      <div className="sticky bottom-0 z-20 rounded-xl border border-[#E4DFD5] bg-[#F4F1EA] p-4">
+      {/* Sticky Bottom Confirmation Bar (clears mobile bottom nav cleanly) */}
+      <div className="sticky bottom-[64px] z-20 rounded-xl border border-[#E4DFD5] bg-[#F4F1EA] p-4 shadow-sm lg:bottom-2">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="shrink-0 text-xs font-medium text-[#1F1A17]">
@@ -389,14 +483,14 @@ export default function StepReviewGate({
             <input
               type="text"
               aria-label="Catatan pemeriksa"
-              placeholder="Tambahkan catatan pemeriksa (opsional, masuk ke Surat Banding PDF)..."
+              placeholder="Catatan pemeriksa (opsional, masuk ke Surat Banding PDF)..."
               value={approvalNote}
               onChange={(e) => setApprovalNote(e.target.value)}
               className="min-h-[40px] w-full rounded-lg border border-[#E4DFD5] bg-white px-3 py-1.5 text-xs text-[#1F1A17]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
             <button
               type="button"
               disabled={isLoading}
@@ -409,9 +503,9 @@ export default function StepReviewGate({
                   approvalNote,
                 })
               }
-              className="min-h-[42px] cursor-pointer rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#635B54] transition hover:border-[#1F1A17] hover:text-[#1F1A17] disabled:opacity-50"
+              className="min-h-[42px] cursor-pointer rounded-lg border border-[#E4DFD5] bg-white px-3 py-2 text-xs font-semibold text-[#635B54] transition hover:border-[#1F1A17] hover:text-[#1F1A17] disabled:opacity-50 sm:px-4"
             >
-              Batalkan Pengajuan
+              Batalkan
             </button>
 
             <button
@@ -428,12 +522,10 @@ export default function StepReviewGate({
                   approvalNote,
                 })
               }
-              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#C2410C] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-45 sm:px-5"
             >
-              <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
-              <span>
-                {isLoading ? 'Memproses...' : 'Setujui & Buat Surat Banding PDF'}
-              </span>
+              <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              <span>{isLoading ? 'Memproses...' : 'Setujui & Buat PDF'}</span>
             </button>
           </div>
         </div>

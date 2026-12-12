@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { AgentRun } from '@prikitiw/agent-core';
+import { loadHistoryEntries, saveHistoryEntry } from '@/lib/pdfBlob';
 import AgentTraceView from './AgentTraceView';
 import AppSidebar, { type WorkspaceSection } from './AppSidebar';
 import HistoryLedgerView from './HistoryLedgerView';
@@ -72,6 +73,9 @@ export default function RekonWorkspace() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const refreshCounts = useCallback(async () => {
+    const localCount = loadHistoryEntries().length;
+    if (localCount > 0) setHistoryCount(localCount);
+
     try {
       const [presetsRes, disputesRes] = await Promise.all([
         fetch('/api/v1/presets'),
@@ -85,7 +89,7 @@ export default function RekonWorkspace() {
       if (disputesRes.ok) {
         const dJson = await disputesRes.json();
         const pdfs = dJson.data?.pdfs ?? dJson.pdfs ?? [];
-        setHistoryCount(pdfs.length);
+        setHistoryCount(Math.max(localCount, pdfs.length));
       }
     } catch {
       // ignore non-blocking refresh error
@@ -170,6 +174,7 @@ export default function RekonWorkspace() {
           editedAmounts: payload.editedAmounts,
           physicalVerificationNotes: payload.physicalVerificationNotes,
           approvalNote: payload.approvalNote,
+          runSnapshot: run,
         }),
       });
       const json = await res.json();
@@ -181,6 +186,19 @@ export default function RekonWorkspace() {
       setRun(data.run);
       setDecisionData(data);
       setStep(3);
+
+      if (payload.decision === 'APPROVE' && data.ticketId && data.pdfBase64) {
+        saveHistoryEntry({
+          ticketId: data.ticketId,
+          pdfFileName: data.pdfFileName ?? `${data.ticketId}_Paket_Banding.pdf`,
+          pdfBase64: data.pdfBase64,
+          pdfDownloadUrl: data.pdfDownloadUrl,
+          journalEntry: data.journalEntry,
+          committedCases: data.committedCases ?? [],
+          createdAt: new Date().toISOString(),
+        });
+      }
+
       await refreshCounts();
 
       if (payload.decision === 'APPROVE') {
@@ -210,7 +228,7 @@ export default function RekonWorkspace() {
         actorName={actorName}
       />
 
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-12 lg:py-8">
+      <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 lg:px-12 lg:py-8">
         <div className="mx-auto max-w-5xl">
           {toastMsg && (
             <div
@@ -234,7 +252,7 @@ export default function RekonWorkspace() {
           )}
 
           {section === 'audit' && (
-            <div className="space-y-7">
+            <div className="space-y-6 sm:space-y-7">
               <StepIndicator
                 currentStep={step}
                 canVisitStep2={canVisitStep2}

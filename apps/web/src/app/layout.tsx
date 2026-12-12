@@ -26,6 +26,18 @@ export const metadata: Metadata = {
   title: 'RekonGuard — Audit Dana & Surat Banding Seller Marketplace',
   description:
     'Periksa selisih ongkir, potongan admin, pencairan tertahan, dan retur gudang dari 2 file CSV Seller Center dalam 3 langkah jelas.',
+  icons: {
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'RekonGuard',
+  },
 };
 
 export default function RootLayout({

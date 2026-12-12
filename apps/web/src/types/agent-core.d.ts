@@ -140,6 +140,10 @@ declare module '@prikitiw/agent-core' {
     getRun(runId: string): AgentRun | null;
   }
 
+  export interface ApprovalGate {
+    tickets: Map<string, Record<string, unknown>>;
+  }
+
   export function createRekonGuardStore(): RekonStore;
   export function createRekonGuardOrchestrator(options?: {
     store?: RekonStore;
@@ -150,7 +154,7 @@ declare module '@prikitiw/agent-core' {
   }): {
     orchestrator: AgentOrchestrator;
     toolRegistry: unknown;
-    approvalGate: unknown;
+    approvalGate: ApprovalGate;
     store: RekonStore;
   };
   export function formatIdr(amount: number): string;
