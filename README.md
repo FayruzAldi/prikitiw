@@ -116,12 +116,10 @@ const completed = await orchestrator.resumeAfterDecision({
 ---
 
 ## 8. Demo Credentials
-> **Status:** *Menunggu Live Deployment (`apps/web` & `apps/api`).*  
-> Saat aplikasi sudah di-deploy, bagian ini wajib berisi tautan aktif serta akun demo (atau akses *one-click demo* tanpa login) untuk smoke test Dewan Juri hingga minimal **19 Januari 2027 pukul 23.59 WIB**.
+Aplikasi dapat langsung diuji oleh Dewan Juri tanpa login menggunakan **4 skenario data contoh 1-klik** (`Toko Sepatu Bandung — 180 resi`, `Uji Cepat — 25 resi`, `TikTok Shop Format Inggris — 15 resi`, `Laporan Bersih — 10 resi`) maupun dengan mengunggah 2 file CSV dari folder `test-csv/`.
 
-- **Live App URL:** `TBD`
-- **Demo Account Email:** `TBD`
-- **Demo Account Password:** `TBD`
+- **Live App URL:** `https://prikitiw-rekonguard.vercel.app`
+- **Akses Demo:** Langsung buka URL di atas tanpa login (1-Klik Demo aktif penuh).
 
 ---
 

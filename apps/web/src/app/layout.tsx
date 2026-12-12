@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { DM_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
-const plusJakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
 });
@@ -19,13 +19,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ECE8E0',
+  themeColor: '#F4F1EA',
 };
 
 export const metadata: Metadata = {
-  title: 'RekonGuard — Agen Auditor Rekonsiliasi & Sengketa Dana | Tim prikitiw',
+  title: 'RekonGuard — Audit Dana & Surat Banding Seller Marketplace',
   description:
-    'Agen AI kolaboratif dengan Physical-Truth Human-in-the-Loop Approval Gate untuk mendeteksi kebocoran dana marketplace sebelum batas SLA 7–14 hari habis.',
+    'Periksa selisih ongkir, potongan admin, pencairan tertahan, dan retur gudang dari 2 file CSV Seller Center dalam 3 langkah jelas.',
 };
 
 export default function RootLayout({
@@ -34,10 +34,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-dvh antialiased selection:bg-[#C4421A]/20 selection:text-[#221A15]">
-        {children}
-      </body>
+    <html lang="id" className={`${dmSans.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }

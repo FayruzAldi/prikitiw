@@ -1,5 +1,5 @@
-import RekonAppShell from '@/components/RekonAppShell';
+import RekonWorkspace from '@/components/RekonWorkspace';
 
 export default function HomePage() {
-  return <RekonAppShell />;
+  return <RekonWorkspace />;
 }
