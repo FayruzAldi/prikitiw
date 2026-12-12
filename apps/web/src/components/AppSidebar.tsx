@@ -35,30 +35,30 @@ export default function AppSidebar({
       id: 'audit',
       label: 'Audit Dana',
       mobileLabel: 'Audit Dana',
-      icon: <ClipboardCheck className="h-4 w-4" strokeWidth={1.5} />,
+      icon: <ClipboardCheck className="h-4 w-4" strokeWidth={1.75} />,
       badge: pendingCount > 0 ? pendingCount : undefined,
     },
     {
       id: 'history',
       label: 'Riwayat & PDF',
       mobileLabel: 'Riwayat',
-      icon: <Archive className="h-4 w-4" strokeWidth={1.5} />,
+      icon: <Archive className="h-4 w-4" strokeWidth={1.75} />,
       badge: historyCount > 0 ? historyCount : undefined,
     },
     {
       id: 'trace',
       label: 'Jejak Agen AI',
       mobileLabel: 'Jejak Agen',
-      icon: <GitBranch className="h-4 w-4" strokeWidth={1.5} />,
+      icon: <GitBranch className="h-4 w-4" strokeWidth={1.75} />,
     },
   ];
 
   return (
     <>
-      {/* Mobile Top Header (Clean: Logo + Brand + PWA Install) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E4DFD5] bg-[#F4F1EA]/95 px-4 py-3 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <RekonLogo className="h-8 w-8 shrink-0" />
+      {/* Mobile Top Header */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#DDD5C7] bg-[#EDE7DC]/95 px-4 py-3 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <RekonLogo className="h-9 w-9 shrink-0 shadow-xs" />
           <div className="min-w-0">
             <div className="text-sm font-semibold tracking-tight text-[#1F1A17]">RekonGuard</div>
             <div className="truncate text-[11px] text-[#635B54]">{storeName}</div>
@@ -71,7 +71,7 @@ export default function AppSidebar({
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi utama mobile"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[#E4DFD5] bg-[#F4F1EA]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[#DDD5C7] bg-[#FAF7F1]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_-8px_rgba(31,26,23,0.12)] backdrop-blur-md lg:hidden"
       >
         {navItems.map((item) => {
           const active = activeSection === item.id;
@@ -85,6 +85,9 @@ export default function AppSidebar({
                 active ? 'text-[#C2410C]' : 'text-[#635B54] hover:text-[#1F1A17]'
               }`}
             >
+              {active && (
+                <span className="absolute top-0 h-0.5 w-10 rounded-full bg-[#C2410C]" />
+              )}
               <span className="relative">
                 {item.icon}
                 {item.badge !== undefined && (
@@ -100,17 +103,22 @@ export default function AppSidebar({
       </nav>
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-[#E4DFD5] bg-[#F4F1EA] px-4 py-6 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#DDD5C7] bg-[#EDE7DC] px-4 py-6 lg:flex">
         <div>
-          <div className="flex items-center gap-2.5 px-2">
-            <RekonLogo className="h-8 w-8 shrink-0" />
+          <div className="flex items-center gap-3 px-2">
+            <RekonLogo className="h-9 w-9 shrink-0 shadow-xs" />
             <div>
-              <div className="text-sm font-semibold tracking-tight text-[#1F1A17]">RekonGuard</div>
-              <div className="text-[11px] text-[#635B54]">Audit Seller Marketplace</div>
+              <div className="text-base font-semibold tracking-tight text-[#1F1A17]">
+                RekonGuard
+              </div>
+              <div className="text-[11px] text-[#635B54]">Audit Dana Marketplace</div>
             </div>
           </div>
 
-          <nav aria-label="Menu utama" className="mt-8 space-y-1">
+          <div className="mt-7 px-2 text-[10px] font-semibold tracking-wider text-[#635B54] uppercase">
+            Menu Utama
+          </div>
+          <nav aria-label="Menu utama" className="mt-2 space-y-1.5">
             {navItems.map((item) => {
               const active = activeSection === item.id;
               return (
@@ -119,14 +127,16 @@ export default function AppSidebar({
                   type="button"
                   onClick={() => onSelectSection(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition duration-150 ${
+                  className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition duration-150 ${
                     active
-                      ? 'border border-[#E4DFD5] bg-[#FFFFFF] text-[#1F1A17]'
-                      : 'text-[#635B54] hover:bg-[#ECE7DD] hover:text-[#1F1A17]'
+                      ? 'border border-[#DDD5C7] bg-white text-[#1F1A17] shadow-xs'
+                      : 'text-[#635B54] hover:bg-[#E4DDD0] hover:text-[#1F1A17]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    {item.icon}
+                    <span className={active ? 'text-[#C2410C]' : 'text-[#635B54]'}>
+                      {item.icon}
+                    </span>
                     <span>{item.label}</span>
                   </span>
                   {item.badge !== undefined && (
@@ -134,7 +144,7 @@ export default function AppSidebar({
                       className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
                         item.id === 'audit'
                           ? 'bg-[#C2410C] text-white'
-                          : 'bg-[#ECE7DD] text-[#1F1A17]'
+                          : 'bg-[#EDE7DC] text-[#1F1A17]'
                       }`}
                     >
                       {item.badge}
@@ -146,14 +156,17 @@ export default function AppSidebar({
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-[#E4DFD5] px-2 pt-4">
+        <div className="space-y-3">
           <PwaInstallButton />
-          <div>
-            <div className="truncate text-xs font-semibold text-[#1F1A17]">{storeName}</div>
+          <div className="rounded-xl border border-[#DDD5C7] bg-white/80 p-3.5">
+            <div className="text-[10px] font-semibold tracking-wider text-[#635B54] uppercase">
+              Profil Toko Aktif
+            </div>
+            <div className="mt-1 truncate text-xs font-semibold text-[#1F1A17]">{storeName}</div>
             <div className="mt-0.5 truncate text-[11px] text-[#635B54]">
               Pemeriksa: {actorName}
             </div>
-            <div className="mt-1.5 font-mono text-[10px] text-[#635B54]">
+            <div className="mt-2 border-t border-[#E6DFD3] pt-2 font-mono text-[10px] text-[#635B54]">
               Tim prikitiw • IPB 2026
             </div>
           </div>

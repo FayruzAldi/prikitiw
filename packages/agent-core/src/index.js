@@ -11,7 +11,13 @@ export {
   normalizeRecords,
   createGeminiColumnMapper,
 } from './domain/reconcile/csvParser.js';
-export { AnomalyType, reconcileMarketplaceData, formatIdr } from './domain/reconcile/reconciliationEngine.js';
+export {
+  AnomalyType,
+  ANOMALY_TYPE_LABELS,
+  getAnomalyLabel,
+  reconcileMarketplaceData,
+  formatIdr,
+} from './domain/reconcile/reconciliationEngine.js';
 export { generateDisputePdf } from './domain/reconcile/pdfGenerator.js';
 export {
   createRekonGuardStore,

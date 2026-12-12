@@ -218,7 +218,7 @@ export default function RekonWorkspace() {
   const canVisitStep3 = run?.status === 'COMPLETED' || run?.status === 'REJECTED';
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white lg:flex-row">
+    <div className="flex min-h-dvh flex-col bg-[#F5F1E8] lg:flex-row">
       <AppSidebar
         activeSection={section}
         onSelectSection={setSection}
@@ -228,7 +228,7 @@ export default function RekonWorkspace() {
         actorName={actorName}
       />
 
-      <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 lg:px-12 lg:py-8">
+      <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-5xl">
           {toastMsg && (
             <div

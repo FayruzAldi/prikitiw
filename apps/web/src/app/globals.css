@@ -6,10 +6,13 @@
 }
 
 :root {
+  --bg-canvas: #f5f1e8;
+  --bg-sidebar: #ede7dc;
   --bg-shell: #f4f1ea;
   --bg-surface: #ffffff;
+  --bg-tinted: #faf7f1;
   --bg-muted: #ece7dd;
-  --border-hairline: #e4dfd5;
+  --border-hairline: #e2dacd;
   --ink-primary: #1f1a17;
   --ink-secondary: #635b54;
   --accent-primary: #c2410c;
@@ -22,11 +25,19 @@
 }
 
 body {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
   caret-color: var(--accent-primary);
+}
+
+.rk-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    0 1px 2px rgba(31, 26, 23, 0.04),
+    0 8px 24px -14px rgba(31, 26, 23, 0.1);
 }
 
 ::selection {
@@ -41,7 +52,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-shell);
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {

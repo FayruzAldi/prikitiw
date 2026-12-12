@@ -125,6 +125,12 @@ test('2. Physical-Truth HITL Approval: excludes 1 found return, edits claim amou
   assert.ok(pdfText.includes('%%EOF'));
   assert.ok(pdfText.includes('Raka \\(Owner\\)'));
   assert.ok(pdfText.includes(paused.pendingApproval.proposedArgs.ticketId));
+  assert.ok(pdfText.includes('Selisih Ongkir Kurir'));
+  assert.ok(pdfText.includes('Retur Hilang \\(Cek Fisik\\)'));
+  assert.ok(!pdfText.includes('RETURN_PHYSICAL_CHECK'));
+  assert.ok(!pdfText.includes('SHIPPING_OVERCHARGE'));
+  assert.ok(!pdfText.includes('UNSETTLED_COMPLETED_ORDER'));
+  assert.ok(!pdfText.includes('UNEXPECTED_FEE_DEDUCTION'));
 });
 
 test('3. Human REJECT blocks all ledger writes, PDF generation, and webhook dispatch', async () => {

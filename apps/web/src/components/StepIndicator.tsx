@@ -27,12 +27,12 @@ export default function StepIndicator({
   const activeStep = STEPS.find((s) => s.num === currentStep) ?? STEPS[0];
 
   return (
-    <div className="border-b border-[#E4DFD5] pb-4 sm:pb-5">
+    <div className="rk-card rounded-2xl p-3 sm:p-2.5">
       {/* Compact Mobile Progress Strip */}
       <div className="sm:hidden">
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold text-[#1F1A17]">
-            Langkah {activeStep.num} dari 3: {activeStep.title}
+            Langkah {activeStep.num}/3: {activeStep.title}
           </span>
           <span className="text-[#635B54]">{activeStep.desc}</span>
         </div>
@@ -53,7 +53,7 @@ export default function StepIndicator({
       </div>
 
       {/* Desktop 3-Column Stepper */}
-      <ol aria-label="Tahapan audit dana" className="hidden gap-3 sm:grid sm:grid-cols-3">
+      <ol aria-label="Tahapan audit dana" className="hidden gap-2 sm:grid sm:grid-cols-3">
         {STEPS.map((step) => {
           const isCurrent = currentStep === step.num;
           const isCompleted = currentStep > step.num;
@@ -68,9 +68,15 @@ export default function StepIndicator({
                 type="button"
                 disabled={!clickable}
                 onClick={() => clickable && onSelectStep(step.num)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
-                  clickable ? 'cursor-pointer hover:bg-[#F4F1EA]' : 'cursor-default opacity-60'
-                } ${isCurrent ? 'bg-[#F4F1EA]' : ''}`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
+                  clickable ? 'cursor-pointer hover:bg-[#FAF7F1]' : 'cursor-default opacity-60'
+                } ${
+                  isCurrent
+                    ? 'border border-[#F1C4B4] bg-[#FFF8F4]'
+                    : isCompleted
+                      ? 'bg-[#F3F9F5]'
+                      : ''
+                }`}
               >
                 <span
                   className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${
@@ -78,10 +84,10 @@ export default function StepIndicator({
                       ? 'bg-[#1E6B45] text-white'
                       : isCurrent
                         ? 'bg-[#C2410C] text-white'
-                        : 'border border-[#E4DFD5] bg-white text-[#635B54]'
+                        : 'border border-[#E2DACD] bg-[#FAF7F1] text-[#635B54]'
                   }`}
                 >
-                  {isCompleted ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : step.num}
+                  {isCompleted ? <Check className="h-3.5 w-3.5" strokeWidth={2.25} /> : step.num}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-[#1F1A17]">{step.title}</span>

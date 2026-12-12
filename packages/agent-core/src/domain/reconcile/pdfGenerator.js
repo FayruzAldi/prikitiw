@@ -1,4 +1,4 @@
-import { formatIdr } from './reconciliationEngine.js';
+import { formatIdr, getAnomalyLabel } from './reconciliationEngine.js';
 
 /**
  * Pure Node.js PDF 1.4 Generator (zero external dependencies).
@@ -14,61 +14,84 @@ export function generateDisputePdf({
   totalClaimAmount = 0,
   note = '',
 }) {
+  const countsByLabel = new Map();
+  for (const item of cases) {
+    const label = getAnomalyLabel(item.type);
+    countsByLabel.set(label, (countsByLabel.get(label) || 0) + 1);
+  }
+  const categorySummaryText =
+    Array.from(countsByLabel.entries())
+      .map(([label, count]) => `${label}: ${count}`)
+      .join(' | ') || '-';
+
+  const issuedDate = String(approvedAt || '').slice(0, 10) || '-';
+
   const lines = [
-    { text: 'PAKET BUKTI BANDING & REKONSILIASI DANA - RekonGuard', bold: true, size: 13 },
-    { text: '------------------------------------------------------------------------', bold: false, size: 9 },
-    { text: `Nomor Tiket   : ${ticketId}`, bold: true, size: 10 },
-    { text: `Nama Toko     : ${storeName}`, bold: false, size: 10 },
-    { text: `Periode Audit : ${auditPeriod}`, bold: false, size: 10 },
-    { text: `Diotorisasi   : ${approver} (${approvedAt})`, bold: false, size: 10 },
-    { text: `Catatan Audit : ${note || '-'}`, bold: false, size: 10 },
-    { text: `Total Klaim   : Rp${formatIdr(totalClaimAmount)} (${cases.length} kasus disetujui)`, bold: true, size: 11 },
-    { text: ' ', bold: false, size: 8 },
-    { text: 'DAFTAR RINCIAN SENGKETA YANG DISETUJUI:', bold: true, size: 10 },
+    { text: 'REKONGUARD - PAKET BUKTI BANDING & REKONSILIASI DANA', bold: true, size: 12.5 },
+    { text: 'Dokumen Resmi Pengajuan Klaim Selisih Penjualan Marketplace', bold: false, size: 9 },
+    { text: '================================================================================', bold: false, size: 8.5 },
+    { text: `Nomor Tiket   : ${ticketId}`, bold: true, size: 9.5 },
+    { text: `Nama Toko     : ${storeName}`, bold: false, size: 9.5 },
+    { text: `Periode Audit : ${auditPeriod}`, bold: false, size: 9.5 },
+    { text: `Pemeriksa     : ${approver} (Terbit: ${issuedDate})`, bold: false, size: 9.5 },
+    { text: `Catatan Audit : ${note || '-'}`, bold: false, size: 9.5 },
+    { text: `Total Klaim   : Rp${formatIdr(totalClaimAmount)} (${cases.length} pesanan disetujui)`, bold: true, size: 10.5 },
+    { text: ' ', bold: false, size: 6 },
+    { text: 'RINGKASAN KATEGORI KLAIM:', bold: true, size: 9.5 },
+    { text: categorySummaryText, bold: false, size: 8.5 },
+    { text: '--------------------------------------------------------------------------------', bold: false, size: 8.5 },
+    { text: 'DAFTAR RINCIAN PESANAN YANG DIAJUKAN:', bold: true, size: 9.5 },
   ];
 
-  const maxListedCases = 22;
+  const maxListedCases = 20;
   cases.slice(0, maxListedCases).forEach((item, index) => {
-    const physicalNote = item.physicalVerificationNote ? ` | Fisik: ${item.physicalVerificationNote}` : '';
+    const friendlyLabel = getAnomalyLabel(item.type);
     lines.push({
-      text: `${index + 1}. [${item.type}] ${item.orderId} (${item.trackingNumber || '-'}) - Rp${formatIdr(
+      text: `${index + 1}. ${friendlyLabel} | ${item.orderId} (${item.trackingNumber || '-'}) | Rp${formatIdr(
         item.claimAmount
-      )} | SLA: ${item.slaDeadline}${physicalNote}`,
+      )} | Batas: ${item.slaDeadline}`,
       bold: false,
-      size: 8.5,
+      size: 8.3,
     });
+    if (item.physicalVerificationNote) {
+      lines.push({
+        text: `   Catatan Gudang: ${item.physicalVerificationNote}`,
+        bold: false,
+        size: 8,
+      });
+    }
   });
 
   if (cases.length > maxListedCases) {
     lines.push({
-      text: `... dan ${cases.length - maxListedCases} kasus lainnya terlampir pada ledger JSON/CSV.`,
+      text: `... dan ${cases.length - maxListedCases} pesanan lainnya tercatat pada arsip riwayat aplikasi.`,
       bold: false,
-      size: 8.5,
+      size: 8.3,
     });
   }
 
-  lines.push({ text: ' ', bold: false, size: 8 });
-  lines.push({ text: 'DRAF SURAT BANDING RESMI (SIAP UNGGAH SELLER CENTER):', bold: true, size: 10 });
+  lines.push({ text: '--------------------------------------------------------------------------------', bold: false, size: 8.5 });
+  lines.push({ text: 'DRAF SURAT BANDING RESMI (SIAP UNGGAH SELLER CENTER):', bold: true, size: 9.5 });
   lines.push({
-    text: `Dengan hormat, kami dari ${storeName} mengajukan peninjauan ulang & pengembalian dana sebesar`,
+    text: `Dengan hormat, kami dari ${storeName} mengajukan peninjauan ulang dan pengembalian dana`,
     bold: false,
-    size: 9,
+    size: 8.8,
   });
   lines.push({
-    text: `Rp${formatIdr(totalClaimAmount)} atas ${cases.length} pesanan yang mengalami selisih potongan/retur pada periode ${auditPeriod}.`,
+    text: `sebesar Rp${formatIdr(totalClaimAmount)} atas ${cases.length} pesanan yang mengalami selisih pada periode ${auditPeriod}.`,
     bold: false,
-    size: 9,
+    size: 8.8,
   });
 
   const streamOps = ['BT'];
-  let y = 790;
+  let y = 796;
   for (const line of lines) {
-    if (y < 55) break;
+    if (y < 52) break;
     const fontName = line.bold ? '/F2' : '/F1';
     streamOps.push(`${fontName} ${line.size} Tf`);
     streamOps.push(`1 0 0 1 42 ${y} Tm`);
     streamOps.push(`(${escapePdfText(line.text)}) Tj`);
-    y -= line.size + 5;
+    y -= line.size + 4.5;
   }
   streamOps.push('ET');
   const contentStream = streamOps.join('\n');

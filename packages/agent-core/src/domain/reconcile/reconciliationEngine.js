@@ -11,6 +11,29 @@ export const AnomalyType = Object.freeze({
   RETURN_PHYSICAL_CHECK: 'RETURN_PHYSICAL_CHECK',
 });
 
+export const ANOMALY_TYPE_LABELS = Object.freeze({
+  [AnomalyType.RETURN_PHYSICAL_CHECK]: 'Retur Hilang (Cek Fisik)',
+  [AnomalyType.SHIPPING_OVERCHARGE]: 'Selisih Ongkir Kurir',
+  [AnomalyType.UNSETTLED_COMPLETED_ORDER]: 'Dana Belum Cair',
+  [AnomalyType.UNEXPECTED_FEE_DEDUCTION]: 'Potongan Biaya Berlebih',
+});
+
+/**
+ * Convert internal anomaly enum code to a clear, human-friendly Indonesian business label.
+ * @param {string} type
+ * @returns {string}
+ */
+export function getAnomalyLabel(type) {
+  if (!type) return 'Selisih Lainnya';
+  if (ANOMALY_TYPE_LABELS[type]) return ANOMALY_TYPE_LABELS[type];
+  return String(type)
+    .toLowerCase()
+    .split('_')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 const DEFAULT_CONFIG = {
   auditReferenceDate: '2026-12-10',
   slaWindowDays: 14,

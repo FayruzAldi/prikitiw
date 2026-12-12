@@ -4,6 +4,7 @@ import React from 'react';
 import { CheckCircle2, FileDown, GitBranch, RotateCcw, XCircle } from 'lucide-react';
 import type { AgentRun } from '@prikitiw/agent-core';
 import { openOrDownloadPdf } from '@/lib/pdfBlob';
+import { DisputePdfIcon } from './icons/RekonIcons';
 
 export interface CompletedDecisionData {
   run: AgentRun;
@@ -57,11 +58,13 @@ export default function StepComplete({
   if (isRejected) {
     return (
       <div className="max-w-2xl space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-[#E4DFD5] bg-[#FCEEE9] p-5">
-          <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C2410C]" strokeWidth={1.5} />
+        <div className="rk-card flex items-start gap-3.5 rounded-2xl border-[#F1C4B4] bg-[#FCEEE9] p-5 sm:p-6">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#C2410C] shadow-2xs">
+            <XCircle className="h-5 w-5" strokeWidth={1.75} />
+          </span>
           <div>
             <h1 className="text-lg font-semibold text-[#1F1A17]">Pengajuan Banding Dibatalkan</h1>
-            <p className="mt-1 text-sm text-[#635B54]">
+            <p className="mt-1 text-sm leading-relaxed text-[#635B54]">
               Sesuai keputusan Anda, tidak ada surat banding PDF maupun jurnal akuntansi yang diterbitkan.
             </p>
           </div>
@@ -71,17 +74,17 @@ export default function StepComplete({
           <button
             type="button"
             onClick={onStartNewAudit}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9A3412]"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9A3412]"
           >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Mulai Audit Baru</span>
           </button>
           <button
             type="button"
             onClick={onOpenTrace}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4F1EA]"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#DDD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F1]"
           >
-            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Lihat Ringkasan Agen</span>
           </button>
         </div>
@@ -92,13 +95,15 @@ export default function StepComplete({
   if (isCleanAudit) {
     return (
       <div className="max-w-2xl space-y-5">
-        <div className="flex items-start gap-3 rounded-xl border border-[#E4DFD5] bg-[#E8F3ED] p-5">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1E6B45]" strokeWidth={1.5} />
+        <div className="rk-card flex items-start gap-3.5 rounded-2xl border-[#BBDAC9] bg-[#E8F3ED] p-5 sm:p-6">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E6B45] shadow-2xs">
+            <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} />
+          </span>
           <div>
             <h1 className="text-lg font-semibold text-[#1F1A17]">
               Laporan Bersih — Tidak Ada Kebocoran Dana (0 Selisih)
             </h1>
-            <p className="mt-1 text-sm text-[#635B54]">
+            <p className="mt-1 text-sm leading-relaxed text-[#635B54]">
               Seluruh {summary?.totalOrdersScanned ?? 0} pesanan pada laporan Anda cocok dengan dana pencairan. Tidak ada selisih ongkir, potongan berlebih, atau retur bermasalah.
             </p>
           </div>
@@ -108,17 +113,17 @@ export default function StepComplete({
           <button
             type="button"
             onClick={onStartNewAudit}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9A3412]"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9A3412]"
           >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Periksa Laporan Lain</span>
           </button>
           <button
             type="button"
             onClick={onOpenTrace}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4F1EA]"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#DDD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F1]"
           >
-            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Lihat Ringkasan Agen</span>
           </button>
         </div>
@@ -127,10 +132,12 @@ export default function StepComplete({
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <div className="flex flex-col gap-4 rounded-xl border border-[#E4DFD5] bg-[#E8F3ED] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-start gap-3">
-          <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#1E6B45]" strokeWidth={1.5} />
+    <div className="space-y-6">
+      <div className="rk-card flex flex-col gap-4 rounded-2xl border-[#BBDAC9] bg-[#E8F3ED] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E6B45] shadow-xs">
+            <DisputePdfIcon className="h-5 w-5" />
+          </span>
           <div>
             <h1 className="text-lg font-semibold text-[#1F1A17] sm:text-xl">
               Surat Banding PDF &amp; Jurnal Pembukuan Selesai Dibuat
@@ -139,8 +146,16 @@ export default function StepComplete({
               Nomor Tiket:{' '}
               <strong className="font-mono text-[#1F1A17]">
                 {decisionData?.ticketId ?? '-'}
-              </strong>{' '}
-              • Siap diunggah ke Seller Center sebelum batas waktu klaim habis.
+              </strong>
+              {decisionData?.journalEntry?.totalDebit ? (
+                <>
+                  {' '}
+                  • Total Klaim:{' '}
+                  <strong className="font-mono text-[#1E6B45]">
+                    {formatRupiah(decisionData.journalEntry.totalDebit)}
+                  </strong>
+                </>
+              ) : null}
             </p>
           </div>
         </div>
@@ -155,9 +170,9 @@ export default function StepComplete({
                 fallbackUrl: decisionData?.pdfDownloadUrl,
               })
             }
-            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1E6B45] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#175536]"
+            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1E6B45] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#175536]"
           >
-            <FileDown className="h-4 w-4" strokeWidth={1.5} />
+            <FileDown className="h-4 w-4" strokeWidth={1.75} />
             <span>Unduh Surat Banding (PDF)</span>
           </button>
         )}
@@ -165,7 +180,7 @@ export default function StepComplete({
 
       <div className="grid gap-6 lg:grid-cols-2">
         {decisionData?.journalEntry && (
-          <div className="rounded-xl border border-[#E4DFD5] bg-white p-5">
+          <div className="rk-card rounded-2xl p-5">
             <h2 className="text-sm font-semibold text-[#1F1A17]">
               Jurnal Penyesuaian Otomatis ({decisionData.journalEntry.journalId})
             </h2>
@@ -174,13 +189,13 @@ export default function StepComplete({
             </p>
             <table className="mt-4 w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E4DFD5] text-[#635B54]">
+                <tr className="border-b border-[#E2DACD] text-[#635B54]">
                   <th className="py-2 pr-3">Akun</th>
                   <th className="py-2 pr-3 text-right">Debit</th>
                   <th className="py-2 text-right">Kredit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4DFD5]">
+              <tbody className="divide-y divide-[#ECE5D8]">
                 {decisionData.journalEntry.lines.map((line) => (
                   <tr key={line.account}>
                     <td className="py-2.5 pr-3 text-[#1F1A17]">{line.account}</td>
@@ -198,12 +213,12 @@ export default function StepComplete({
         )}
 
         {decisionData?.webhookReceipt && (
-          <div className="rounded-xl border border-[#E4DFD5] bg-[#F4F1EA]/60 p-5">
+          <div className="rk-card rounded-2xl bg-[#FAF7F1] p-5">
             <h2 className="text-sm font-semibold text-[#1F1A17]">Tanda Terima Pengiriman Tiket</h2>
             <p className="mt-0.5 text-xs text-[#635B54]">
               Bukti eksekusi sistem keluar setelah Anda menekan Setujui.
             </p>
-            <div className="mt-3 space-y-2 rounded-lg border border-[#E4DFD5] bg-white p-3.5 text-xs">
+            <div className="mt-3 space-y-2.5 rounded-xl border border-[#E2DACD] bg-white p-4 text-xs">
               <div className="flex justify-between">
                 <span className="text-[#635B54]">Nomor Tanda Terima</span>
                 <span className="font-mono font-semibold text-[#1F1A17]">
@@ -212,7 +227,7 @@ export default function StepComplete({
               </div>
               <div className="flex justify-between">
                 <span className="text-[#635B54]">Status Pengiriman</span>
-                <span className="font-medium text-[#1E6B45]">Berhasil Terkirim</span>
+                <span className="font-semibold text-[#1E6B45]">Berhasil Terkirim</span>
               </div>
             </div>
           </div>
@@ -223,17 +238,17 @@ export default function StepComplete({
         <button
           type="button"
           onClick={onStartNewAudit}
-          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9A3412]"
+          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9A3412]"
         >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>Mulai Audit Baru</span>
         </button>
         <button
           type="button"
           onClick={onOpenTrace}
-          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E4DFD5] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#F4F1EA]"
+          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#DDD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F1]"
         >
-          <GitBranch className="h-3.5 w-3.5" strokeWidth={1.5} />
+          <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>Lihat Ringkasan Agen</span>
         </button>
       </div>

@@ -3,6 +3,7 @@
 import React from 'react';
 import { CheckCircle2, Clock, ShieldAlert, XCircle } from 'lucide-react';
 import type { AgentRun } from '@prikitiw/agent-core';
+import { LedgerAuditIcon } from './icons/RekonIcons';
 
 interface AgentTraceViewProps {
   run: AgentRun | null;
@@ -15,7 +16,7 @@ const STEP_BUSINESS_SUMMARY: Record<string, { label: string; desc: string }> = {
   },
   reconcile_orders_and_settlement: {
     label: 'Mencocokkan Nominal & Berat Ongkir',
-    desc: 'Menghitung selisih ongkir, potongan admin, pencairan tertahan, dan retur secara deterministik.',
+    desc: 'Menghitung selisih ongkir, potongan biaya, pencairan tertahan, dan retur secara deterministik.',
   },
   prioritize_sla_disputes: {
     label: 'Mengurutkan Batas Waktu Klaim (SLA)',
@@ -39,9 +40,9 @@ function getStatusBadge(status: string, skipped?: boolean) {
     case 'COMPLETED':
       return { text: 'Selesai', cls: 'bg-[#E8F3ED] text-[#1E6B45]' };
     case 'AWAITING_APPROVAL':
-      return { text: 'Menunggu Konfirmasi Anda', cls: 'bg-[#FAF0DC] text-[#9A6310]' };
+      return { text: 'Menunggu Konfirmasi Anda', cls: 'bg-[#FAF0DC] text-[#855209]' };
     case 'REJECTED':
-      return { text: 'Dibatalkan', cls: 'bg-[#FCEEE9] text-[#C2410C]' };
+      return { text: 'Dibatalkan', cls: 'bg-[#FCEEE9] text-[#A83609]' };
     default:
       return { text: 'Menunggu', cls: 'bg-[#ECE7DD] text-[#635B54]' };
   }
@@ -54,12 +55,15 @@ export default function AgentTraceView({ run }: AgentTraceViewProps) {
         <h1 className="text-xl font-semibold tracking-tight text-[#1F1A17] sm:text-2xl">
           Ringkasan Kerja Agen
         </h1>
-        <div className="rounded-xl border border-dashed border-[#E4DFD5] bg-[#F4F1EA]/50 p-6 text-center sm:p-8">
-          <p className="text-sm font-medium text-[#1F1A17]">
+        <div className="rk-card rounded-2xl p-8 text-center sm:p-10">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FAF7F1] text-[#C2410C]">
+            <LedgerAuditIcon className="h-6 w-6" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-[#1F1A17]">
             Belum ada pemeriksaan laporan yang dijalankan.
           </p>
-          <p className="mt-1 text-xs text-[#635B54]">
-            Mulai audit di menu <strong>Audit Dana</strong> untuk melihat tahapan kerja agen secara ringkas.
+          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#635B54]">
+            Mulai audit di menu <strong>Audit Dana</strong> untuk melihat tahapan kerja agen secara ringkas dari pembacaan CSV hingga konfirmasi Anda.
           </p>
         </div>
       </div>
@@ -78,44 +82,35 @@ export default function AgentTraceView({ run }: AgentTraceViewProps) {
         </p>
       </div>
 
-      <div className="divide-y divide-[#E4DFD5] rounded-xl border border-[#E4DFD5] bg-white">
+      <div className="rk-card divide-y divide-[#ECE5D8] rounded-2xl">
         {run.steps.map((step, idx) => {
           const meta = STEP_BUSINESS_SUMMARY[step.toolName];
-          const isSkipped = Boolean(
-            (step.output as { skipped?: boolean } | null)?.skipped
-          );
+          const isSkipped = Boolean((step.output as { skipped?: boolean } | null)?.skipped);
           const badge = getStatusBadge(step.status, isSkipped);
 
           return (
             <div
               key={step.id}
-              className="flex flex-col gap-2.5 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
             >
               <div className="flex items-start gap-3">
-                {step.status === 'COMPLETED' && (
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#1E6B45]"
-                    strokeWidth={1.5}
-                  />
-                )}
-                {step.status === 'AWAITING_APPROVAL' && (
-                  <ShieldAlert
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6310]"
-                    strokeWidth={1.5}
-                  />
-                )}
-                {step.status === 'REJECTED' && (
-                  <XCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#C2410C]"
-                    strokeWidth={1.5}
-                  />
-                )}
-                {(step.status === 'PENDING' || step.status === 'RUNNING') && (
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#635B54]" strokeWidth={1.5} />
-                )}
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FAF7F1]">
+                  {step.status === 'COMPLETED' && (
+                    <CheckCircle2 className="h-4 w-4 text-[#1E6B45]" strokeWidth={1.75} />
+                  )}
+                  {step.status === 'AWAITING_APPROVAL' && (
+                    <ShieldAlert className="h-4 w-4 text-[#9A6310]" strokeWidth={1.75} />
+                  )}
+                  {step.status === 'REJECTED' && (
+                    <XCircle className="h-4 w-4 text-[#C2410C]" strokeWidth={1.75} />
+                  )}
+                  {(step.status === 'PENDING' || step.status === 'RUNNING') && (
+                    <Clock className="h-4 w-4 text-[#635B54]" strokeWidth={1.75} />
+                  )}
+                </span>
 
                 <div>
-                  <div className="text-sm font-medium text-[#1F1A17]">
+                  <div className="text-sm font-semibold text-[#1F1A17]">
                     {idx + 1}. {meta?.label ?? step.title}
                   </div>
                   <p className="mt-0.5 text-xs leading-relaxed text-[#635B54]">
@@ -125,7 +120,7 @@ export default function AgentTraceView({ run }: AgentTraceViewProps) {
               </div>
 
               <span
-                className={`shrink-0 self-start rounded-full px-2.5 py-1 text-[11px] font-semibold sm:self-center ${badge.cls}`}
+                className={`shrink-0 self-start rounded-full px-3 py-1 text-[11px] font-semibold sm:self-center ${badge.cls}`}
               >
                 {badge.text}
               </span>

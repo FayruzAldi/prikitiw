@@ -37,6 +37,9 @@ declare module '@prikitiw/agent-core' {
     readonly RETURN_PHYSICAL_CHECK: 'RETURN_PHYSICAL_CHECK';
   };
 
+  export const ANOMALY_TYPE_LABELS: Readonly<Record<string, string>>;
+  export function getAnomalyLabel(type: string): string;
+
   export interface RekonAnomaly {
     orderId: string;
     trackingNumber: string;

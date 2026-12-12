@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="rekonguard-symbol-title">
+  <title id="rekonguard-symbol-title">RekonGuard logo symbol</title>
+  <g id="symbol">
+    <path
+      fill="#1F1A17"
+      fill-rule="evenodd"
+      d="M44 32 H140 A60 60 0 0 1 140 152 H84 V224 H44 Z M84 72 H140 A20 20 0 0 1 140 112 H84 Z"
+    />
+    <path
+      fill="#C2410C"
+      d="M108 160 H148 L212 224 H172 Z"
+    />
+  </g>
+</svg>

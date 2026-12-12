@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="rekonguard-favicon-title">
+  <title id="rekonguard-favicon-title">RekonGuard</title>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#1F1A17" />
+  <g id="symbol">
+    <path
+      fill="#F4F1EA"
+      fill-rule="evenodd"
+      d="M65 56 H137 A45 45 0 0 1 137 146 H95 V200 H65 Z M95 86 H137 A15 15 0 0 1 137 116 H95 Z"
+    />
+    <path
+      fill="#C2410C"
+      d="M113 152 H143 L191 200 H161 Z"
+    />
+  </g>
+</svg>
