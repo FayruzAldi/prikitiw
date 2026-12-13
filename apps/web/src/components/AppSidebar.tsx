@@ -103,7 +103,7 @@ export default function AppSidebar({
       </nav>
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#DDD5C7] bg-[#EDE7DC] px-4 py-6 lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#DDD5C7] bg-[#EDE7DC] px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:overflow-y-auto">
         <div>
           <div className="flex items-center gap-3 px-2">
             <RekonLogo className="h-9 w-9 shrink-0 shadow-xs" />

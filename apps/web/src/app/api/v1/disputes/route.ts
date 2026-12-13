@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
     const query = parseOrThrow(PaginationSchema, Object.fromEntries(url.searchParams.entries()));
-    return okResponse(rekonService.listDisputes(query));
+    return okResponse(await rekonService.listDisputes(query));
   } catch (error) {
     return handleApiError(error);
   }

@@ -115,3 +115,21 @@ export const auditLogs = pgTable(
   },
   (table) => [index('idx_audit_logs_run_id').on(table.runId)]
 );
+
+export const disputeTickets = pgTable(
+  'dispute_tickets',
+  {
+    ticketId: text('ticket_id').primaryKey(),
+    runId: text('run_id').notNull(),
+    storeName: text('store_name').notNull(),
+    auditPeriod: text('audit_period').notNull(),
+    approver: text('approver').notNull(),
+    totalClaimRp: integer('total_claim_rp').notNull().default(0),
+    caseCount: integer('case_count').notNull().default(0),
+    pdfFileName: text('pdf_file_name').notNull(),
+    pdfBase64: text('pdf_base64').notNull(),
+    chatDraft: text('chat_draft').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('idx_dispute_tickets_created_at').on(table.createdAt)]
+);

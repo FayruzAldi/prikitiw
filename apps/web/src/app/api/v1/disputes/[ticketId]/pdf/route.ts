@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const { ticketId } = await context.params;
-    const { fileName, buffer } = rekonService.getDisputePdfOrThrow(ticketId);
+    const { fileName, buffer } = await rekonService.getDisputePdfOrThrow(ticketId);
     return new Response(buffer, {
       status: 200,
       headers: getSecurityHeaders({

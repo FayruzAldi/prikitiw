@@ -619,67 +619,28 @@ export function generateDisputePdf({
     bold: true,
     color: COLORS.terracotta,
   });
-  cursorY = totalRowBottom - 18;
+  cursorY = totalRowBottom - 16;
 
-  // === FORMAL APPEAL LETTER CARD ===
-  const letterText =
-    `Dengan hormat, kami dari ${safeStore} mengajukan peninjauan ulang dan pengembalian dana ` +
-    `sebesar Rp${formatIdr(totalClaimAmount)} atas ${cases.length} pesanan yang mengalami selisih ` +
-    `ongkir, potongan biaya, pencairan tertahan, atau retur pada periode ${safePeriod}. ` +
-    `Seluruh rincian di atas telah melalui pemeriksaan fisik dan siap ditindaklanjuti sesuai nomor tiket ${safeTicket}.`;
-  const letterLines = wrapText(letterText, CONTENT_W - 32, 8.5, false);
-  const letterBoxH = 56 + letterLines.length * 12.5;
-
-  if (cursorY - letterBoxH < MIN_CONTENT_Y) {
+  // === AUTHORIZATION & VERIFICATION STRIP ===
+  const authBoxH = 30;
+  if (cursorY - authBoxH < MIN_CONTENT_Y) {
     pushPage();
   }
-
-  const letterBottom = cursorY - letterBoxH;
-  fillRoundedRect(ops, MARGIN_X, letterBottom, CONTENT_W, letterBoxH, 5, COLORS.white, COLORS.border, 0.75);
-  fillRect(ops, MARGIN_X, letterBottom + 4, 3.5, letterBoxH - 8, COLORS.terracotta);
-
+  const authBottom = cursorY - authBoxH;
+  fillRoundedRect(ops, MARGIN_X, authBottom, CONTENT_W, authBoxH, 4, COLORS.white, COLORS.border, 0.75);
   drawText(ops, {
-    text: 'DRAF SURAT BANDING RESMI (SIAP UNGGAH SELLER CENTER)',
-    x: MARGIN_X + 14,
-    y: cursorY - 18,
-    size: 8.8,
+    text: `Diverifikasi & Diotorisasi oleh: ${safeApprover}`,
+    x: MARGIN_X + 12,
+    y: authBottom + 11.5,
+    size: 8.2,
     bold: true,
     color: COLORS.espresso,
   });
-
-  letterLines.forEach((ln, idx) => {
-    drawText(ops, {
-      text: ln,
-      x: MARGIN_X + 14,
-      y: cursorY - 35 - idx * 12.5,
-      size: 8.5,
-      bold: false,
-      color: COLORS.espresso,
-    });
-  });
-
-  drawLine(
-    ops,
-    MARGIN_X + 14,
-    letterBottom + 22,
-    MARGIN_X + CONTENT_W - 14,
-    letterBottom + 22,
-    COLORS.border,
-    0.5
-  );
-  drawText(ops, {
-    text: `Diotorisasi oleh: ${safeApprover}`,
-    x: MARGIN_X + 14,
-    y: letterBottom + 9,
-    size: 7.8,
-    bold: true,
-    color: COLORS.muted,
-  });
   drawRightText(ops, {
-    text: `Tiket: ${safeTicket}  |  Terbit: ${issuedDate}`,
-    rightX: MARGIN_X + CONTENT_W - 14,
-    y: letterBottom + 9,
-    size: 7.8,
+    text: `Tiket: ${safeTicket}  |  Tanggal Terbit: ${issuedDate}`,
+    rightX: MARGIN_X + CONTENT_W - 12,
+    y: authBottom + 11.5,
+    size: 8,
     bold: false,
     color: COLORS.muted,
   });

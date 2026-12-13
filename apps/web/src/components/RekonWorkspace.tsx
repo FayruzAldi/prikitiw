@@ -190,6 +190,9 @@ export default function RekonWorkspace() {
       if (payload.decision === 'APPROVE' && data.ticketId && data.pdfBase64) {
         saveHistoryEntry({
           ticketId: data.ticketId,
+          storeName: data.storeName ?? storeName,
+          auditPeriod: data.auditPeriod ?? auditPeriod,
+          chatDraft: data.chatDraft ?? undefined,
           pdfFileName: data.pdfFileName ?? `${data.ticketId}_Paket_Banding.pdf`,
           pdfBase64: data.pdfBase64,
           pdfDownloadUrl: data.pdfDownloadUrl,

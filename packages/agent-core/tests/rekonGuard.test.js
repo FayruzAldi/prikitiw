@@ -131,6 +131,7 @@ test('2. Physical-Truth HITL Approval: excludes 1 found return, edits claim amou
   assert.ok(!pdfText.includes('SHIPPING_OVERCHARGE'));
   assert.ok(!pdfText.includes('UNSETTLED_COMPLETED_ORDER'));
   assert.ok(!pdfText.includes('UNEXPECTED_FEE_DEDUCTION'));
+  assert.ok(!pdfText.includes('DRAF SURAT BANDING RESMI'));
 });
 
 test('3. Human REJECT blocks all ledger writes, PDF generation, and webhook dispatch', async () => {

@@ -1,5 +1,8 @@
 export interface StoredDisputeHistoryEntry {
   ticketId: string;
+  storeName?: string;
+  auditPeriod?: string;
+  chatDraft?: string;
   pdfFileName: string;
   pdfBase64: string;
   pdfDownloadUrl: string | null;

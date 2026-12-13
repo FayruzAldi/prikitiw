@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import type { RekonAnomaly } from '@prikitiw/agent-core';
 import { getDb } from '@/db';
+import { buildMarketplaceChatDraft } from '@/lib/disputeDraft';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/http/apiResponse';
 import { rekonRepository } from '@/server/repositories/rekonRepository';
 import type { PresetId } from '@/server/validators/rekonSchemas';
@@ -235,10 +236,6 @@ export const rekonService = {
       note: input.approvalNote,
     });
 
-    await rekonRepository.persistRunToPostgresIfConfigured(run).catch((err) => {
-      console.warn('[DB_WRITE_THROUGH_WARN]', err instanceof Error ? err.message : err);
-    });
-
     const commitStep = run.steps.find((s) => s.toolName === 'commit_dispute_and_journal');
     const stepOutput = (commitStep?.output ?? run.stepOutputs?.['step-5']) as
       | Record<string, unknown>
@@ -248,44 +245,111 @@ export const rekonService = {
     const committedCases = ticketId
       ? rekonRepository.getStore().disputeLedger.filter((d) => d.ticketId === ticketId)
       : [];
+    const journalEntry = ticketId ? rekonRepository.getJournalByTicket(ticketId) : null;
+    const storeName = String(run.context?.storeName ?? 'Toko Omnichannel');
+    const auditPeriod = String(run.context?.auditPeriod ?? '-');
+    const chatDraft =
+      ticketId && input.decision === 'APPROVE'
+        ? buildMarketplaceChatDraft({
+            ticketId,
+            storeName,
+            auditPeriod,
+            totalClaimAmount: journalEntry?.totalDebit,
+            cases: committedCases.map((c) => ({
+              orderId: String(c.orderId ?? ''),
+              type: String(c.type ?? ''),
+              claimAmount: Number(c.claimAmount ?? 0),
+              physicalVerificationNote: c.physicalVerificationNote
+                ? String(c.physicalVerificationNote)
+                : undefined,
+            })),
+          })
+        : null;
+
+    await rekonRepository.persistRunToPostgresIfConfigured(run, chatDraft ?? undefined).catch((err) => {
+      console.warn('[DB_WRITE_THROUGH_WARN]', err instanceof Error ? err.message : err);
+    });
 
     return {
       run,
       ticketId,
+      storeName,
+      auditPeriod,
+      chatDraft,
       pdfDownloadUrl: ticketId ? `/api/v1/disputes/${ticketId}/pdf` : null,
       pdfBase64: pdfRecord?.pdfBase64 ?? null,
       pdfFileName: pdfRecord?.fileName ?? null,
       committedCases,
-      journalEntry: ticketId ? rekonRepository.getJournalByTicket(ticketId) : null,
+      journalEntry,
       webhookReceipt: stepOutput?.webhookReceipt ?? null,
     };
   },
 
-  listDisputes(params: { page: number; limit: number }) {
+  async listDisputes(params: { page: number; limit: number }) {
+    try {
+      const dbResult = await rekonRepository.listDisputesFromDb(params);
+      if (dbResult) {
+        return dbResult;
+      }
+    } catch (err) {
+      console.warn('[DB_READ_DISPUTES_WARN]', err instanceof Error ? err.message : err);
+    }
+
     const disputes = rekonRepository.listDisputes(params);
     const store = rekonRepository.getStore();
     return {
       ...disputes,
       journals: store.adjustmentJournals,
-      pdfs: store.generatedPdfs.map((p) => ({
-        ticketId: p.ticketId,
-        fileName: p.fileName,
-        byteLength: p.byteLength,
-        createdAt: p.createdAt,
-        downloadUrl: `/api/v1/disputes/${p.ticketId}/pdf`,
-      })),
+      pdfs: store.generatedPdfs.map((p) => {
+        const ticketCases = store.disputeLedger.filter((d) => d.ticketId === p.ticketId);
+        const totalClaimRp = ticketCases.reduce(
+          (sum, c) => sum + Number(c.claimAmount ?? 0),
+          0
+        );
+        return {
+          ticketId: p.ticketId,
+          fileName: p.fileName,
+          byteLength: p.byteLength,
+          totalClaimRp,
+          caseCount: ticketCases.length,
+          chatDraft: buildMarketplaceChatDraft({
+            ticketId: p.ticketId,
+            totalClaimAmount: totalClaimRp,
+            cases: ticketCases.map((c) => ({
+              orderId: String(c.orderId ?? ''),
+              type: String(c.type ?? ''),
+              claimAmount: Number(c.claimAmount ?? 0),
+            })),
+          }),
+          createdAt: p.createdAt,
+          downloadUrl: `/api/v1/disputes/${p.ticketId}/pdf`,
+        };
+      }),
     };
   },
 
-  getDisputePdfOrThrow(ticketId: string) {
+  async getDisputePdfOrThrow(ticketId: string) {
     const pdfRecord = rekonRepository.getPdfByTicket(ticketId);
-    if (!pdfRecord) {
-      throw new NotFoundError(`PDF untuk tiket "${ticketId}" tidak ditemukan.`);
+    if (pdfRecord) {
+      return {
+        fileName: pdfRecord.fileName,
+        buffer: Buffer.from(pdfRecord.pdfBase64, 'base64'),
+      };
     }
-    return {
-      fileName: pdfRecord.fileName,
-      buffer: Buffer.from(pdfRecord.pdfBase64, 'base64'),
-    };
+
+    try {
+      const dbPdf = await rekonRepository.getPdfByTicketFromDb(ticketId);
+      if (dbPdf) {
+        return {
+          fileName: dbPdf.fileName,
+          buffer: Buffer.from(dbPdf.pdfBase64, 'base64'),
+        };
+      }
+    } catch (err) {
+      console.warn('[DB_READ_PDF_WARN]', err instanceof Error ? err.message : err);
+    }
+
+    throw new NotFoundError(`PDF untuk tiket "${ticketId}" tidak ditemukan.`);
   },
 
   getAnalytics() {
