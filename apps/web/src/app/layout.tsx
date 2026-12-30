@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { DM_Sans, IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-
-const dmSans = DM_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+  variable: '--font-plus-jakarta-sans',
   display: 'swap',
 });
 
@@ -19,7 +18,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F4F1EA',
+  themeColor: '#FFFFFF',
 };
 
 export const metadata: Metadata = {
@@ -46,8 +45,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${dmSans.variable} ${ibmPlexMono.variable}`}>
-      <body className="min-h-dvh antialiased">{children}</body>
+    <html lang="id" className={`${plusJakartaSans.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-dvh font-sans antialiased">{children}</body>
     </html>
   );
 }

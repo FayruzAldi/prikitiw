@@ -1,75 +1,118 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-}
+  --font-sans: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", monospace;
 
-:root {
-  --bg-canvas: #f5f1e8;
-  --bg-sidebar: #ede7dc;
-  --bg-shell: #f4f1ea;
-  --bg-surface: #ffffff;
-  --bg-tinted: #faf7f1;
-  --bg-muted: #ece7dd;
-  --border-hairline: #e2dacd;
-  --ink-primary: #1f1a17;
-  --ink-secondary: #635b54;
-  --accent-primary: #c2410c;
-  --accent-primary-hover: #9a3412;
-  --status-success: #1e6b45;
-  --status-success-bg: #e8f3ed;
-  --status-warning: #9a6310;
-  --status-warning-bg: #faf0dc;
-  --status-danger-bg: #fceee9;
+  --color-primary-100: #FDF8E4;
+  --color-primary-200: #FCF4D0;
+  --color-primary-300: #FAEEBA;
+  --color-primary-400: #F7E495;
+  --color-primary-500: #F4DC70;
+
+  --color-secondary-100: #2F6ECB;
+  --color-secondary-200: #1F4E92;
+  --color-secondary-300: #133565;
+  --color-secondary-400: #081C3D;
+  --color-secondary-500: #020919;
+
+  --color-neutral-50: #FFFFFF;
+  --color-neutral-100: #F3F4F6;
+  --color-neutral-300: #D1D5DB;
+  --color-neutral-400: #9CA3AF;
+  --color-neutral-900: #000000;
+
+  --color-semantic-success: #16A34A;
+  --color-semantic-success-50: #DFF8E8;
+  --color-semantic-danger: #DC2626;
+  --color-semantic-danger-50: #F8DEDE;
+  --color-semantic-warning: #F97316;
+  --color-semantic-info: #0284C7;
+  --color-semantic-disable: #CCCCCC;
+
+  --color-canvas: var(--color-neutral-50);
+  --color-sidebar: var(--color-neutral-50);
+  --color-shell: var(--color-neutral-100);
+  --color-surface: var(--color-neutral-50);
+  --color-tinted: var(--color-primary-100);
+  --color-muted: var(--color-neutral-100);
+  --color-border-hairline: var(--color-neutral-300);
+
+  --color-ink-primary: var(--color-secondary-400);
+  --color-ink-secondary: var(--color-neutral-400);
+
+  --color-accent-primary: var(--color-primary-500);
+  --color-accent-primary-hover: var(--color-primary-400);
+
+  --color-status-success: var(--color-semantic-success);
+  --color-status-success-bg: var(--color-semantic-success-50);
+  --color-status-warning: var(--color-semantic-warning);
+  --color-status-warning-bg: var(--color-primary-100);
+  --color-status-danger: var(--color-semantic-danger);
+  --color-status-danger-bg: var(--color-semantic-danger-50);
+  --color-status-info: var(--color-semantic-info);
+  --color-status-disable: var(--color-semantic-disable);
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
+  background-color: var(--color-canvas);
+  color: var(--color-ink-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  caret-color: var(--accent-primary);
+  caret-color: var(--color-ink-primary);
+}
+
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-shell: #F3F4F6;
+  --bg-surface: #FFFFFF;
+  --bg-tinted: #FDF8E4;
+  --bg-muted: #F3F4F6;
+  --border-hairline: #D1D5DB;
+  --ink-primary: #081C3D;
+  --ink-secondary: #9CA3AF;
+  --accent-primary: #F4DC70;
+  --accent-primary-hover: #F7E495;
+  --status-success: #16A34A;
+  --status-success-bg: #DFF8E8;
+  --status-warning: #F97316;
+  --status-warning-bg: #FDF8E4;
+  --status-danger: #DC2626;
+  --status-danger-bg: #F8DEDE;
+  --status-info: #0284C7;
+  --status-disable: #CCCCCC;
 }
 
 .rk-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   box-shadow:
-    0 1px 2px rgba(31, 26, 23, 0.04),
-    0 8px 24px -14px rgba(31, 26, 23, 0.1);
+    0 1px 2px rgba(8, 28, 61, 0.04),
+    0 8px 24px -14px rgba(8, 28, 61, 0.08);
 }
 
 ::selection {
-  background-color: rgba(194, 65, 12, 0.16);
+  background-color: rgba(244, 220, 112, 0.35);
   color: var(--ink-primary);
 }
 
-/* Subtle themed scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-canvas);
+  background: var(--bg-shell);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cfc8ba;
+  background: #D1D5DB;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b5aca0;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+  background: #9CA3AF;
 }
 
 a {

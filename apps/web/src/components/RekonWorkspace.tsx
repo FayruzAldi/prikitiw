@@ -11,6 +11,8 @@ import StepComplete, { type CompletedDecisionData } from './StepComplete';
 import StepIndicator, { type AuditStepNumber } from './StepIndicator';
 import StepReviewGate from './StepReviewGate';
 import StepUpload, { type PresetOption } from './StepUpload';
+import HeroBanner from './HeroBanner';
+import StepScanning from './StepScanning';
 
 const FALLBACK_PRESETS: PresetOption[] = [
   {
@@ -112,18 +114,23 @@ export default function RekonWorkspace() {
     setLoadingLabel('Memindai laporan pesanan dan pencairan...');
 
     try {
-      const res = await fetch('/api/v1/runs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          presetId,
-          storeName: presetId ? undefined : storeName,
-          auditPeriod: presetId ? undefined : auditPeriod,
-          actor: actorName,
-          orderCsv: presetId ? undefined : orderCsvText,
-          settlementCsv: presetId ? undefined : settlementCsvText,
+      const MIN_SCAN_DURATION = 5000;
+
+      const [res] = await Promise.all([
+        fetch('/api/v1/runs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            presetId,
+            storeName: presetId ? undefined : storeName,
+            auditPeriod: presetId ? undefined : auditPeriod,
+            actor: actorName,
+            orderCsv: presetId ? undefined : orderCsvText,
+            settlementCsv: presetId ? undefined : settlementCsvText,
+          }),
         }),
-      });
+        new Promise((resolve) => setTimeout(resolve, MIN_SCAN_DURATION)),
+      ]);
 
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -221,15 +228,15 @@ export default function RekonWorkspace() {
   const canVisitStep3 = run?.status === 'COMPLETED' || run?.status === 'REJECTED';
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F5F1E8] lg:flex-row">
-      <AppSidebar
+    <div className="flex min-h-dvh flex-col bg-white lg:flex-row">
+      {/* <AppSidebar
         activeSection={section}
         onSelectSection={setSection}
         pendingCount={pendingCount}
         historyCount={historyCount}
         storeName={storeName}
         actorName={actorName}
-      />
+      /> */}
 
       <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-5xl">
@@ -237,7 +244,7 @@ export default function RekonWorkspace() {
             <div
               role="status"
               aria-live="polite"
-              className="mb-5 flex items-center gap-2 rounded-lg border border-[#E4DFD5] bg-[#E8F3ED] px-4 py-2.5 text-xs font-medium text-[#1E6B45]"
+              className="mb-5 flex items-center gap-2 rounded-lg border border-border-hairline bg-status-success/10 px-4 py-2.5 text-xs font-medium text-status-success"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{toastMsg}</span>
@@ -247,74 +254,95 @@ export default function RekonWorkspace() {
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 flex items-center gap-2 rounded-lg border border-[#E4DFD5] bg-[#FCEEE9] px-4 py-2.5 text-xs font-medium text-[#C2410C]"
+              className="mb-5 flex items-center gap-2 rounded-lg border border-border-hairline bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
             >
               <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{errorMsg}</span>
             </div>
           )}
-
           {section === 'audit' && (
             <div className="space-y-6 sm:space-y-7">
-              <StepIndicator
-                currentStep={step}
-                canVisitStep2={canVisitStep2}
-                canVisitStep3={canVisitStep3}
-                onSelectStep={setStep}
-              />
-
-              {step === 1 && (
-                <StepUpload
-                  presets={presets}
-                  storeName={storeName}
-                  auditPeriod={auditPeriod}
-                  actorName={actorName}
-                  orderCsvText={orderCsvText}
-                  settlementCsvText={settlementCsvText}
-                  orderFileName={orderFileName}
-                  settlementFileName={settlementFileName}
-                  isLoading={isLoading}
-                  loadingLabel={loadingLabel}
-                  onChangeStoreName={setStoreName}
-                  onChangeAuditPeriod={setAuditPeriod}
-                  onChangeActorName={setActorName}
-                  onOrderCsvUpload={(txt, name) => {
-                    setOrderCsvText(txt);
-                    setOrderFileName(name);
+              {step === 1 && !(isLoading && loadingLabel) && (
+                <HeroBanner
+                  onStartClick={() => {
+                    document
+                      .getElementById('upload-section')
+                      ?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  onSettlementCsvUpload={(txt, name) => {
-                    setSettlementCsvText(txt);
-                    setSettlementFileName(name);
-                  }}
-                  onRunCustom={() => startAudit()}
-                  onRunPreset={(id) => startAudit(id)}
                 />
               )}
 
-              {step === 2 && run && (
-                <StepReviewGate
-                  run={run}
-                  actorName={actorName}
-                  isLoading={isLoading}
-                  onBackToUpload={() => setStep(1)}
-                  onSubmitDecision={handleSubmitDecision}
+              <div id="upload-section" className="scroll-mt-6">
+                <StepIndicator
+                  currentStep={isLoading && loadingLabel ? 2 : step}
+                  canVisitStep2={canVisitStep2}
+                  canVisitStep3={canVisitStep3}
+                  onSelectStep={(nextStep) => setStep(nextStep)}
                 />
-              )}
+              </div>
 
-              {step === 3 && run && (
-                <StepComplete
-                  run={run}
-                  decisionData={decisionData}
-                  onStartNewAudit={() => {
-                    setRun(null);
-                    setDecisionData(null);
-                    setStep(1);
-                  }}
-                  onOpenTrace={() => setSection('trace')}
-                />
+              {isLoading && loadingLabel ? (
+                <StepScanning label={loadingLabel} />
+              ) : (
+                <>
+                  {step === 1 && (
+                    <StepUpload
+                      presets={presets}
+                      storeName={storeName}
+                      auditPeriod={auditPeriod}
+                      actorName={actorName}
+                      orderCsvText={orderCsvText}
+                      settlementCsvText={settlementCsvText}
+                      orderFileName={orderFileName}
+                      settlementFileName={settlementFileName}
+                      isLoading={isLoading}
+                      loadingLabel={loadingLabel}
+                      onChangeStoreName={setStoreName}
+                      onChangeAuditPeriod={setAuditPeriod}
+                      onChangeActorName={setActorName}
+                      onOrderCsvUpload={(txt, name) => {
+                        setOrderCsvText(txt);
+                        setOrderFileName(name);
+                      }}
+                      onSettlementCsvUpload={(txt, name) => {
+                        setSettlementCsvText(txt);
+                        setSettlementFileName(name);
+                      }}
+                      onRunCustom={() => startAudit()}
+                      onRunPreset={(id) => startAudit(id)}
+                    />
+                  )}
+
+                  {step === 2 && run && (
+                    <StepReviewGate
+                      run={run}
+                      actorName={actorName}
+                      isLoading={isLoading}
+                      onBackToUpload={() => setStep(1)}
+                      onSubmitDecision={handleSubmitDecision}
+                    />
+                  )}
+
+                  {step === 3 && run && (
+                    <StepComplete
+                      run={run}
+                      decisionData={decisionData}
+                      onStartNewAudit={() => {
+                        setRun(null);
+                        setDecisionData(null);
+                        setStep(1);
+                      }}
+                      onOpenTrace={() => setSection('trace')}
+                    />
+                  )}
+                </>
               )}
             </div>
           )}
+
+          {section === 'history' && <HistoryLedgerView />}
+
+          {section === 'trace' && <AgentTraceView run={run} />}
 
           {section === 'history' && <HistoryLedgerView />}
 
