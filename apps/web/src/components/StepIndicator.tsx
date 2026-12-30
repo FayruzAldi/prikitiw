@@ -27,71 +27,73 @@ export default function StepIndicator({
   const activeStep = STEPS.find((s) => s.num === currentStep) ?? STEPS[0];
 
   return (
-    <div className="rk-card rounded-2xl p-3 sm:p-2.5">
-      {/* Compact Mobile Progress Strip */}
-      <div className="sm:hidden">
+    <div className="overflow-hidden rounded-lg border border-accent-primary bg-accent-primary">      {/* Compact Mobile Progress Strip */}
+      <div className="p-3 sm:hidden">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-[#1F1A17]">
+          <span className="font-semibold text-ink-primary">
             Langkah {activeStep.num}/3: {activeStep.title}
           </span>
-          <span className="text-[#635B54]">{activeStep.desc}</span>
+          <span className="text-ink-primary/70">{activeStep.desc}</span>
         </div>
         <div className="mt-2.5 grid grid-cols-3 gap-1.5">
           {STEPS.map((step) => (
             <div
               key={step.num}
-              className={`h-1.5 rounded-full transition ${
-                currentStep > step.num
-                  ? 'bg-[#1E6B45]'
-                  : currentStep === step.num
-                    ? 'bg-[#C2410C]'
-                    : 'bg-[#ECE7DD]'
-              }`}
+              className={`h-1.5 rounded-full transition ${currentStep > step.num
+                ? 'bg-status-success'
+                : currentStep === step.num
+                  ? 'bg-ink-primary'
+                  : 'bg-accent-primary/40'
+                }`}
             />
           ))}
         </div>
       </div>
 
-      {/* Desktop 3-Column Stepper */}
-      <ol aria-label="Tahapan audit dana" className="hidden gap-2 sm:grid sm:grid-cols-3">
-        {STEPS.map((step) => {
+      {/* Desktop 3-Column Chevron Stepper */}
+      <ol aria-label="Tahapan audit dana" className="hidden sm:grid sm:grid-cols-3">
+        {STEPS.map((step, index) => {
           const isCurrent = currentStep === step.num;
           const isCompleted = currentStep > step.num;
+          const isFirst = index === 0;
+          const isLast = index === STEPS.length - 1;
           const clickable =
             step.num === 1 ||
             (step.num === 2 && canVisitStep2) ||
             (step.num === 3 && canVisitStep3);
 
+          const chevronClip = isFirst
+            ? 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)'
+            : isLast
+              ? 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%)'
+              : 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)';
+
           return (
-            <li key={step.num}>
+            <li
+              key={step.num}
+              className={`relative ${isFirst ? 'z-30' : isLast ? 'z-10' : 'z-20'} ${!isFirst ? '-ml-3' : ''
+                }`}
+            >
               <button
                 type="button"
                 disabled={!clickable}
                 onClick={() => clickable && onSelectStep(step.num)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition ${
-                  clickable ? 'cursor-pointer hover:bg-[#FAF7F1]' : 'cursor-default opacity-60'
-                } ${
-                  isCurrent
-                    ? 'border border-[#F1C4B4] bg-[#FFF8F4]'
-                    : isCompleted
-                      ? 'bg-[#F3F9F5]'
-                      : ''
-                }`}
-              >
-                <span
-                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${
-                    isCompleted
-                      ? 'bg-[#1E6B45] text-white'
-                      : isCurrent
-                        ? 'bg-[#C2410C] text-white'
-                        : 'border border-[#E2DACD] bg-[#FAF7F1] text-[#635B54]'
+                style={{ clipPath: chevronClip }}
+                className={`flex w-full items-center gap-3 py-3.5 text-left transition ${isFirst ? 'pl-8 pr-6' : 'pl-9 pr-8'
+                  } ${clickable ? 'cursor-pointer hover:brightness-95' : 'cursor-default'
+                  } ${isCurrent ? 'bg-tinted' : 'bg-accent-primary-hover'
                   }`}
-                >
-                  {isCompleted ? <Check className="h-3.5 w-3.5" strokeWidth={2.25} /> : step.num}
+              >
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-primary font-mono text-xs font-semibold text-white">
+                  {step.num}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-[#1F1A17]">{step.title}</span>
-                  <span className="block truncate text-xs text-[#635B54]">{step.desc}</span>
+                  <span className="block text-sm font-semibold text-ink-primary">
+                    {step.title}
+                  </span>
+                  <span className="block truncate text-xs text-ink-primary/70">
+                    {step.desc}
+                  </span>
                 </span>
               </button>
             </li>
