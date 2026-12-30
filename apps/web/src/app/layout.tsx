@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans, IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google';
-// @ts-expect-error CSS side-effect import
 import './globals.css';
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
