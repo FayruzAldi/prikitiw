@@ -26,7 +26,7 @@ export default function StepScanning({ label }: StepScanningProps) {
   }, []);
 
   return (
-    <div className="flex min-h-[420px] flex-col items-center justify-center rounded-lg bg-surface px-4 py-12 text-center">
+    <div className="flex min-h-[420px] flex-col items-center justify-center rounded-lg bg-neutral-50 px-4 py-12 text-center">
       <div className="relative h-56 w-56 shrink-0">
         <div
           aria-hidden="true"
@@ -49,13 +49,13 @@ export default function StepScanning({ label }: StepScanningProps) {
         />
       </div>
 
-      <h2 className="mt-4 text-xl font-bold text-ink-primary">
+      <h2 className="mt-4 text-xl font-bold text-secondary-400">
         Sedang memeriksa laporan Anda
         <span className="inline-block w-5 text-left">{'.'.repeat(dotCount)}</span>
       </h2>
-<p className="mt-1.5 max-w-md text-sm text-ink-primary/80">
-  Mohon tunggu sebentar, sistem sedang memeriksa data pesanan dan pencairan Anda.
-</p>
+      <p className="mt-1.5 max-w-md text-sm text-secondary-400/80">
+        Mohon tunggu sebentar, sistem sedang memeriksa data pesanan dan pencairan Anda.
+      </p>
     </div>
   );
 }

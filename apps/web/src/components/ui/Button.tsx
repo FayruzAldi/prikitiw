@@ -27,13 +27,12 @@ export default function Button({
 
   const variants: Record<ButtonVariant, string> = {
     primary:
-      'bg-accent-primary text-ink-primary hover:bg-ink-primary hover:text-accent-primary active:bg-ink-primary active:text-accent-primary disabled:bg-neutral-300 disabled:text-white disabled:hover:bg-neutral-300 disabled:hover:text-white',
+      'bg-primary-500 text-secondary-400 hover:bg-secondary-400 hover:text-primary-500 active:bg-secondary-400 active:text-primary-500 disabled:bg-neutral-300 disabled:text-neutral-50 disabled:hover:bg-neutral-300 disabled:hover:text-neutral-50',
     secondary:
-      'bg-ink-primary text-accent-primary hover:opacity-90 disabled:bg-neutral-300 disabled:text-white',
+      'bg-secondary-400 text-primary-500 hover:opacity-90 disabled:bg-neutral-300 disabled:text-neutral-50',
     outline:
-      'border border-border-hairline bg-surface text-ink-primary hover:bg-shell disabled:bg-neutral-100 disabled:text-neutral-400',
+      'border border-neutral-300 bg-neutral-50 text-secondary-400 hover:border-secondary-400 hover:bg-secondary-400 hover:text-primary-500 active:border-secondary-400 active:bg-secondary-400 active:text-primary-500 disabled:bg-neutral-100 disabled:text-neutral-400',
   };
-
   return (
     <button
       className={`${baseStyles} ${sizes[size]} ${variants[variant]} ${className}`}

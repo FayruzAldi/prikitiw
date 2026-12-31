@@ -4,8 +4,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, FileDown, MessageSquareText } from 'lucide-react';
 import { getAnomalyMeta } from '@/lib/anomalyMeta';
 import { buildMarketplaceChatDraft } from '@/lib/disputeDraft';
-import { loadHistoryEntries, openOrDownloadPdf, type StoredDisputeHistoryEntry } from '@/lib/pdfBlob';
+import {
+  loadHistoryEntries,
+  openOrDownloadPdf,
+  type StoredDisputeHistoryEntry,
+} from '@/lib/pdfBlob';
 import { DisputePdfIcon } from './icons/RekonIcons';
+import Badge from './ui/Badge';
+import Button from './ui/Button';
 
 interface PdfItem {
   ticketId: string;
@@ -32,6 +38,16 @@ function formatRupiah(amount: number) {
   return `Rp${Math.round(Number(amount) || 0)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+}
+
+function getBadgeVariant(type: string): 'warning' | 'danger' | 'success' | 'neutral' {
+  const key = type.toUpperCase();
+  if (key.includes('RETURN') || key.includes('RETUR')) return 'warning';
+  if (key.includes('SHIPPING') || key.includes('ONGKIR')) return 'danger';
+  if (key.includes('FEE') || key.includes('BIAYA') || key.includes('OVERCHARGE')) {
+    return 'success';
+  }
+  return 'neutral';
 }
 
 export default function HistoryLedgerView() {
@@ -167,7 +183,10 @@ export default function HistoryLedgerView() {
     try {
       await navigator.clipboard.writeText(resolveChatDraft(ticket));
       setCopiedTicketId(ticket.ticketId);
-      setTimeout(() => setCopiedTicketId((prev) => (prev === ticket.ticketId ? null : prev)), 2500);
+      setTimeout(
+        () => setCopiedTicketId((prev) => (prev === ticket.ticketId ? null : prev)),
+        2500
+      );
     } catch {
       // ignore clipboard errors
     }
@@ -176,8 +195,8 @@ export default function HistoryLedgerView() {
   if (loading) {
     return (
       <div className="space-y-3">
-        <div className="h-8 w-48 animate-pulse rounded-lg bg-[#E4DDD0]" />
-        <div className="h-32 w-full animate-pulse rounded-2xl bg-[#EDE7DC]" />
+        <div className="h-8 w-48 animate-pulse rounded-lg bg-neutral-100" />
+        <div className="h-32 w-full animate-pulse rounded-lg bg-neutral-100" />
       </div>
     );
   }
@@ -185,47 +204,49 @@ export default function HistoryLedgerView() {
   const activeDraftTicket = tickets.find((t) => t.ticketId === expandedDraftTicket) ?? null;
 
   return (
-    <div className="space-y-6 sm:space-y-7">
+    <div className="space-y-6 pb-8 sm:space-y-7">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#1F1A17] sm:text-2xl">
+        <h1 className="text-xl font-bold tracking-tight text-secondary-400 sm:text-2xl">
           Riwayat Klaim &amp; Arsip Surat Banding
         </h1>
-        <p className="mt-1 text-sm text-[#635B54]">
-          Unduh ulang PDF Paket Bukti Banding dan salin draf chat untuk langsung dikirim ke marketplace.
+        <p className="mt-1 text-sm text-neutral-400">
+          Unduh ulang PDF Paket Bukti Banding dan salin draf chat untuk langsung dikirim ke
+          marketplace.
         </p>
       </div>
 
       {tickets.length === 0 ? (
-        <div className="rk-card rounded-2xl p-8 text-center sm:p-10">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FAF7F1] text-[#C2410C]">
+        <div className="rk-card rounded-lg p-8 text-center sm:p-10">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-primary-100 text-secondary-400">
             <DisputePdfIcon className="h-6 w-6" />
           </div>
-          <p className="mt-3 text-sm font-semibold text-[#1F1A17]">
+          <p className="mt-3 text-sm font-semibold text-secondary-400">
             Belum ada surat banding yang diterbitkan.
           </p>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#635B54]">
-            Jalankan audit di menu <strong>Audit Dana</strong> dan setujui pengajuan pada Langkah 2 untuk menerbitkan PDF Paket Bukti Banding dan draf chat Seller Center.
+          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-neutral-400">
+            Jalankan audit di menu <strong>Audit Dana</strong> dan setujui pengajuan pada
+            Langkah 2 untuk menerbitkan PDF Paket Bukti Banding dan draf chat Seller Center.
           </p>
         </div>
       ) : (
         <>
           {/* 3-Card Archive KPI Strip */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rk-card rounded-2xl p-4">
-              <div className="text-xs text-[#635B54]">Surat Banding Terbit</div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#1F1A17]">
-                {tickets.length} berkas
+            <div className="rk-card rounded-lg p-4">
+              <div className="text-xs text-neutral-400">Surat Banding Terbit</div>
+              <div className="mt-1 font-sans text-xl font-bold tabular-nums text-secondary-400">
+                {tickets.length} Berkas
               </div>
             </div>
-            <div className="rk-card rounded-2xl p-4">
-              <div className="text-xs text-[#635B54]">Pesanan Dikomit</div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#1F1A17]">
-                {disputes.length} pesanan
+            <div className="rk-card rounded-lg p-4">
+              <div className="text-xs text-neutral-400">Pesanan Dikomit</div>
+              <div className="mt-1 font-sans text-xl font-bold tabular-nums text-secondary-400">
+                {disputes.length} Pesanan
               </div>
             </div>
-            <div className="rk-card rounded-2xl border-t-2 border-t-[#1E6B45] p-4">
-              <div className="text-xs text-[#635B54]">Total Nilai Klaim</div>
-              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#1E6B45]">
+            <div className="rk-card rounded-lg p-4">
+              <div className="text-xs text-neutral-400">Total Nilai Klaim</div>
+              <div className="mt-1 font-sans text-xl font-bold tabular-nums text-semantic-success">
                 {formatRupiah(totalRecovered)}
               </div>
             </div>
@@ -237,23 +258,29 @@ export default function HistoryLedgerView() {
               const isOpen = expandedDraftTicket === t.ticketId;
               const isCopied = copiedTicketId === t.ticketId;
               return (
-                <div key={`mob-t-${t.ticketId}`} className="rk-card space-y-3 rounded-2xl p-4">
+                <div
+                  key={`mob-t-${t.ticketId}`}
+                  className="rk-card space-y-3 rounded-lg p-4"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-mono text-xs font-semibold text-[#1F1A17]">
+                      <div className="font-sans text-xs font-semibold tabular-nums text-secondary-400">
                         {t.ticketId}
                       </div>
-                      <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#C2410C]">
+                      <div className="mt-0.5 font-sans text-sm font-bold tabular-nums text-secondary-400">
                         {t.totalDebit > 0 ? formatRupiah(t.totalDebit) : '-'}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[#635B54]">
+                      <div className="mt-0.5 text-[11px] text-neutral-400">
                         {t.storeName ? `${t.storeName} • ` : ''}
                         {t.postedBy}
                       </div>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="xs"
+                      className="shrink-0"
                       onClick={() =>
                         openOrDownloadPdf({
                           pdfBase64: t.pdfBase64,
@@ -261,27 +288,30 @@ export default function HistoryLedgerView() {
                           fallbackUrl: t.downloadUrl,
                         })
                       }
-                      className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#1E6B45] px-3.5 py-2 text-xs font-semibold text-white"
                     >
                       <FileDown className="h-3.5 w-3.5" strokeWidth={1.75} />
                       <span>PDF</span>
-                    </button>
+                    </Button>
                   </div>
 
-                  <div className="flex items-center gap-2 border-t border-[#ECE5D8] pt-2.5">
-                    <button
+                  <div className="flex items-center gap-2 border-t border-neutral-100 pt-2.5">
+                    <Button
                       type="button"
+                      variant={isOpen ? 'secondary' : 'outline'}
+                      size="xs"
+                      className="flex-1"
                       onClick={() => setExpandedDraftTicket(isOpen ? null : t.ticketId)}
-                      className="inline-flex min-h-[36px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DDD5C7] bg-[#FAF7F1] px-3 py-1.5 text-xs font-medium text-[#1F1A17]"
                     >
-                      <MessageSquareText className="h-3.5 w-3.5 text-[#C2410C]" strokeWidth={1.75} />
+                      <MessageSquareText className="h-3.5 w-3.5" strokeWidth={1.75} />
                       <span>{isOpen ? 'Tutup Draf Chat' : 'Lihat Draf Chat'}</span>
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="xs"
+                      className="shrink-0"
                       onClick={() => handleCopyDraft(t)}
-                      className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[#C2410C] px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       {isCopied ? (
                         <>
@@ -294,68 +324,71 @@ export default function HistoryLedgerView() {
                           <span>Salin</span>
                         </>
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Desktop Ticket Table */}
-          <div className="rk-card hidden overflow-x-auto rounded-2xl md:block">
+          {/* Desktop Ticket Table (Reuse Table Style) */}
+          <div className="hidden overflow-x-auto rounded-lg border border-primary-500 bg-neutral-50 md:block">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2DACD] bg-[#FAF7F1] text-[11px] font-semibold text-[#635B54]">
-                  <th className="px-4 py-3.5">Nomor Tiket</th>
-                  <th className="px-4 py-3.5">Jurnal</th>
-                  <th className="px-4 py-3.5">Pemeriksa</th>
-                  <th className="px-4 py-3.5">Total Klaim</th>
-                  <th className="px-4 py-3.5 text-right">Draf Chat &amp; PDF</th>
+                <tr className="border-b border-primary-500 bg-primary-100 text-xs font-semibold text-secondary-400">
+                  <th className="px-4 py-3">Nomor Tiket</th>
+                  <th className="px-4 py-3">Jurnal</th>
+                  <th className="px-4 py-3">Pemeriksa</th>
+                  <th className="px-4 py-3">Total Klaim</th>
+                  <th className="px-4 py-3 text-right">Draf Chat &amp; PDF</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ECE5D8] bg-white">
+              <tbody className="divide-y divide-primary-200 bg-neutral-50">
                 {tickets.map((t) => {
                   const isOpen = expandedDraftTicket === t.ticketId;
                   const isCopied = copiedTicketId === t.ticketId;
                   return (
-                    <tr key={t.ticketId} className="hover:bg-[#FAF7F1]/60">
-                      <td className="px-4 py-3.5 font-mono font-semibold text-[#1F1A17]">
+                    <tr key={t.ticketId} className="hover:bg-primary-100/40">
+                      <td className="px-4 py-3.5 font-sans font-semibold tabular-nums text-secondary-400">
                         <div>{t.ticketId}</div>
                         {t.storeName && (
-                          <div className="mt-0.5 font-sans text-[11px] font-normal text-[#635B54]">
+                          <div className="mt-0.5 text-[11px] font-normal text-neutral-400">
                             {t.storeName}
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[#635B54]">{t.journalId}</td>
-                      <td className="px-4 py-3.5 text-[#1F1A17]">{t.postedBy}</td>
-                      <td className="px-4 py-3.5 font-mono font-semibold tabular-nums text-[#1F1A17]">
+                      <td className="px-4 py-3.5 font-sans tabular-nums text-neutral-400">
+                        {t.journalId}
+                      </td>
+                      <td className="px-4 py-3.5 text-secondary-400">{t.postedBy}</td>
+                      <td className="px-4 py-3.5 font-sans font-semibold tabular-nums text-secondary-400">
                         {t.totalDebit > 0 ? formatRupiah(t.totalDebit) : '-'}
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-2">
-                          <button
+                          <Button
                             type="button"
+                            variant={isOpen ? 'secondary' : 'outline'}
+                            size="xs"
                             onClick={() => setExpandedDraftTicket(isOpen ? null : t.ticketId)}
-                            className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                              isOpen
-                                ? 'border-[#C2410C] bg-[#FCEEE9] text-[#A83609]'
-                                : 'border-[#DDD5C7] bg-[#FAF7F1] text-[#1F1A17] hover:bg-white'
-                            }`}
                           >
                             <MessageSquareText className="h-3.5 w-3.5" strokeWidth={1.75} />
                             <span>{isOpen ? 'Tutup Draf' : 'Draf Chat'}</span>
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="xs"
                             onClick={() => handleCopyDraft(t)}
-                            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#DDD5C7] bg-white px-3 py-1.5 text-xs font-medium text-[#1F1A17] hover:border-[#C2410C] hover:text-[#C2410C]"
                           >
                             {isCopied ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-[#1E6B45]" strokeWidth={2} />
-                                <span className="text-[#1E6B45]">Tersalin!</span>
+                                <Check
+                                  className="h-3.5 w-3.5 text-semantic-success"
+                                  strokeWidth={2}
+                                />
+                                <span className="text-semantic-success">Tersalin!</span>
                               </>
                             ) : (
                               <>
@@ -363,10 +396,12 @@ export default function HistoryLedgerView() {
                                 <span>Salin</span>
                               </>
                             )}
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="primary"
+                            size="xs"
                             onClick={() =>
                               openOrDownloadPdf({
                                 pdfBase64: t.pdfBase64,
@@ -374,11 +409,10 @@ export default function HistoryLedgerView() {
                                 fallbackUrl: t.downloadUrl,
                               })
                             }
-                            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1E6B45] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#175536]"
                           >
                             <FileDown className="h-3.5 w-3.5" strokeWidth={1.75} />
                             <span>Unduh PDF</span>
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -390,21 +424,24 @@ export default function HistoryLedgerView() {
 
           {/* Active Ticket Marketplace Chat Draft Panel */}
           {activeDraftTicket && (
-            <div className="rk-card rounded-2xl border-l-4 border-l-[#C2410C] p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="rk-card rounded-lg p-5 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="text-xs font-semibold text-[#C2410C]">
-                    Siap Kirim ke Live Chat Marketplace • {activeDraftTicket.ticketId}
-                  </div>
-                  <h2 className="mt-0.5 text-sm font-semibold text-[#1F1A17]">
-                    Draf Chat ke Seller Center
+                  <h2 className="text-base font-bold text-secondary-400">
+                    Draft Chat ke Seller Center (Siap Salin)
                   </h2>
+                  <p className="mt-1 text-xs text-neutral-400 sm:text-sm">
+                    Salin pesan ini lalu kirim ke Live Chat / Pusat Bantuan Shopee atau
+                    TikTok Shop sambil melampirkan PDF Paket Bukti Banding.
+                  </p>
                 </div>
 
-                <button
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
+                  className="shrink-0"
                   onClick={() => handleCopyDraft(activeDraftTicket)}
-                  className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9A3412]"
                 >
                   {copiedTicketId === activeDraftTicket.ticketId ? (
                     <>
@@ -412,15 +449,12 @@ export default function HistoryLedgerView() {
                       <span>Tersalin!</span>
                     </>
                   ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Salin Draf Chat</span>
-                    </>
+                    <span>Salin Draf Pesan</span>
                   )}
-                </button>
+                </Button>
               </div>
 
-              <pre className="mt-3 overflow-x-auto rounded-xl border border-[#E2DACD] bg-[#FAF7F1] p-4 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#1F1A17]">
+              <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-lg border border-primary-500 bg-primary-100 p-4 font-sans text-xs leading-relaxed text-secondary-400">
                 {resolveChatDraft(activeDraftTicket)}
               </pre>
             </div>
@@ -428,7 +462,7 @@ export default function HistoryLedgerView() {
 
           {disputes.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-[#1F1A17]">
+              <h2 className="text-base font-bold text-secondary-400">
                 Rincian Pesanan Dikomit ({disputes.length} pesanan)
               </h2>
 
@@ -439,27 +473,24 @@ export default function HistoryLedgerView() {
                   return (
                     <div
                       key={`mob-d-${d.ticketId}-${d.orderId}-${idx}`}
-                      className="rk-card rounded-2xl p-3.5"
+                      className="rk-card rounded-lg p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#1F1A17]">
+                        <span className="font-sans text-xs font-semibold tabular-nums text-secondary-400">
                           {d.orderId}
                         </span>
-                        <span className="font-mono text-xs font-bold tabular-nums text-[#C2410C]">
+                        <span className="font-sans text-xs font-bold tabular-nums text-secondary-400">
                           {formatRupiah(d.claimAmount)}
                         </span>
                       </div>
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-semibold ${meta.pillClass}`}
-                        >
-                          <meta.Icon className="h-3 w-3" />
-                          <span>{meta.label}</span>
+                        <Badge variant={getBadgeVariant(d.type)}>{meta.label}</Badge>
+                        <span className="font-sans text-[10px] tabular-nums text-neutral-400">
+                          {d.ticketId}
                         </span>
-                        <span className="font-mono text-[10px] text-[#635B54]">{d.ticketId}</span>
                       </div>
                       {d.physicalVerificationNote && (
-                        <div className="mt-2 text-[11px] text-[#635B54]">
+                        <div className="mt-2 text-[11px] text-neutral-400">
                           Catatan gudang: {d.physicalVerificationNote}
                         </div>
                       )}
@@ -468,11 +499,11 @@ export default function HistoryLedgerView() {
                 })}
               </div>
 
-              {/* Desktop Dispute Table (md+) */}
-              <div className="rk-card hidden overflow-x-auto rounded-2xl md:block">
+              {/* Desktop Dispute Table (md+ — Reuse Table Style) */}
+              <div className="hidden overflow-x-auto rounded-lg border border-primary-500 bg-neutral-50 md:block">
                 <table className="w-full min-w-[580px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2DACD] bg-[#FAF7F1] text-[11px] font-semibold text-[#635B54]">
+                    <tr className="border-b border-primary-500 bg-primary-100 text-xs font-semibold text-secondary-400">
                       <th className="px-4 py-3">Tiket</th>
                       <th className="px-4 py-3">Nomor Pesanan</th>
                       <th className="px-4 py-3">Jenis Selisih</th>
@@ -480,30 +511,27 @@ export default function HistoryLedgerView() {
                       <th className="px-4 py-3">Catatan Gudang</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#ECE5D8] bg-white">
+                  <tbody className="divide-y divide-primary-200 bg-neutral-50">
                     {disputes.map((d, idx) => {
                       const meta = getAnomalyMeta(d.type);
                       return (
                         <tr
                           key={`${d.ticketId}-${d.orderId}-${idx}`}
-                          className="hover:bg-[#FAF7F1]/60"
+                          className="hover:bg-primary-100/40"
                         >
-                          <td className="px-4 py-3 font-mono text-[#635B54]">{d.ticketId}</td>
-                          <td className="px-4 py-3 font-mono font-semibold text-[#1F1A17]">
+                          <td className="px-4 py-3.5 font-sans tabular-nums text-neutral-400">
+                            {d.ticketId}
+                          </td>
+                          <td className="px-4 py-3.5 font-sans font-semibold tabular-nums text-secondary-400">
                             {d.orderId}
                           </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${meta.pillClass}`}
-                            >
-                              <meta.Icon className="h-3.5 w-3.5 shrink-0" />
-                              <span>{meta.label}</span>
-                            </span>
+                          <td className="px-4 py-3.5">
+                            <Badge variant={getBadgeVariant(d.type)}>{meta.label}</Badge>
                           </td>
-                          <td className="px-4 py-3 font-mono font-medium tabular-nums text-[#1F1A17]">
+                          <td className="px-4 py-3.5 font-sans font-medium tabular-nums text-secondary-400">
                             {formatRupiah(d.claimAmount)}
                           </td>
-                          <td className="px-4 py-3 text-[#635B54]">
+                          <td className="px-4 py-3.5 text-neutral-400">
                             {d.physicalVerificationNote || '-'}
                           </td>
                         </tr>

@@ -29,64 +29,19 @@
   --color-semantic-warning: #F97316;
   --color-semantic-info: #0284C7;
   --color-semantic-disable: #CCCCCC;
-
-  --color-canvas: var(--color-neutral-50);
-  --color-sidebar: var(--color-neutral-50);
-  --color-shell: var(--color-neutral-100);
-  --color-surface: var(--color-neutral-50);
-  --color-tinted: var(--color-primary-100);
-  --color-muted: var(--color-neutral-100);
-  --color-border-hairline: var(--color-neutral-300);
-
-  --color-ink-primary: var(--color-secondary-400);
-  --color-ink-secondary: var(--color-neutral-400);
-
-  --color-accent-primary: var(--color-primary-500);
-  --color-accent-primary-hover: var(--color-primary-400);
-
-  --color-status-success: var(--color-semantic-success);
-  --color-status-success-bg: var(--color-semantic-success-50);
-  --color-status-warning: var(--color-semantic-warning);
-  --color-status-warning-bg: var(--color-primary-100);
-  --color-status-danger: var(--color-semantic-danger);
-  --color-status-danger-bg: var(--color-semantic-danger-50);
-  --color-status-info: var(--color-semantic-info);
-  --color-status-disable: var(--color-semantic-disable);
 }
 
 body {
-  background-color: var(--color-canvas);
-  color: var(--color-ink-primary);
+  background-color: var(--color-neutral-50);
+  color: var(--color-secondary-400);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  caret-color: var(--color-ink-primary);
-}
-
-:root {
-  --bg-canvas: #FFFFFF;
-  --bg-sidebar: #FFFFFF;
-  --bg-shell: #F3F4F6;
-  --bg-surface: #FFFFFF;
-  --bg-tinted: #FDF8E4;
-  --bg-muted: #F3F4F6;
-  --border-hairline: #D1D5DB;
-  --ink-primary: #081C3D;
-  --ink-secondary: #9CA3AF;
-  --accent-primary: #F4DC70;
-  --accent-primary-hover: #F7E495;
-  --status-success: #16A34A;
-  --status-success-bg: #DFF8E8;
-  --status-warning: #F97316;
-  --status-warning-bg: #FDF8E4;
-  --status-danger: #DC2626;
-  --status-danger-bg: #F8DEDE;
-  --status-info: #0284C7;
-  --status-disable: #CCCCCC;
+  caret-color: var(--color-secondary-400);
 }
 
 .rk-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  background-color: var(--color-neutral-50);
+  border: 1px solid var(--color-neutral-300);
   box-shadow:
     0 1px 2px rgba(8, 28, 61, 0.04),
     0 8px 24px -14px rgba(8, 28, 61, 0.08);
@@ -94,7 +49,7 @@ body {
 
 ::selection {
   background-color: rgba(244, 220, 112, 0.35);
-  color: var(--ink-primary);
+  color: var(--color-secondary-400);
 }
 
 ::-webkit-scrollbar {
@@ -103,16 +58,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-shell);
+  background: var(--color-neutral-100);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: var(--color-neutral-300);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9CA3AF;
+  background: var(--color-neutral-400);
 }
 
 a {

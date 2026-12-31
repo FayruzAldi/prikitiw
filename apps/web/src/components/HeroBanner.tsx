@@ -23,11 +23,11 @@ export default function HeroBanner({ onStartClick }: HeroBannerProps) {
     return (
         <section className="flex flex-col-reverse items-center justify-between gap-10 py-6 lg:flex-row lg:gap-12">
             <div className="max-w-xl flex-1 space-y-5">
-                <h1 className="text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
+                <h1 className="text-3xl font-bold tracking-tight text-secondary-400 sm:text-4xl">
                     Periksa Selisih Dana Toko Anda
                 </h1>
 
-                <p className="text-base leading-relaxed text-ink-primary/80">
+                <p className="text-base leading-relaxed text-secondary-400/80">
                     Unggah 2 file CSV dari Seller Center Shopee atau TikTok Shop. Sistem
                     mencocokkan ongkir, potongan biaya, pencairan tertahan, dan retur
                     sebelum batas klaim 7–14 hari habis.
@@ -39,17 +39,17 @@ export default function HeroBanner({ onStartClick }: HeroBannerProps) {
                         <ArrowRight className="h-4 w-4" strokeWidth={2} />
                     </Button>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2 text-xs font-medium text-ink-primary">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2 text-xs font-medium text-secondary-400">
                     <div className="flex items-center gap-1.5">
-                        <Check className="h-4 w-4 shrink-0 text-status-success" strokeWidth={2.5} />
+                        <Check className="h-4 w-4 shrink-0 text-semantic-success" strokeWidth={2.5} />
                         <span>Deteksi Retur Hilang</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <Check className="h-4 w-4 shrink-0 text-status-success" strokeWidth={2.5} />
+                        <Check className="h-4 w-4 shrink-0 text-semantic-success" strokeWidth={2.5} />
                         <span>Cek Selisih Ongkir</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <Check className="h-4 w-4 shrink-0 text-status-success" strokeWidth={2.5} />
+                        <Check className="h-4 w-4 shrink-0 text-semantic-success" strokeWidth={2.5} />
                         <span>Pantau Dana Belum Cair</span>
                     </div>
                 </div>

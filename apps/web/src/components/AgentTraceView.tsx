@@ -1,9 +1,8 @@
 'use client';
 
 import React from 'react';
-import { CheckCircle2, Clock, ShieldAlert, XCircle } from 'lucide-react';
 import type { AgentRun } from '@prikitiw/agent-core';
-import { LedgerAuditIcon } from './icons/RekonIcons';
+import Badge from './ui/Badge';
 
 interface AgentTraceViewProps {
   run: AgentRun | null;
@@ -34,17 +33,32 @@ const STEP_BUSINESS_SUMMARY: Record<string, { label: string; desc: string }> = {
 
 function getStatusBadge(status: string, skipped?: boolean) {
   if (skipped) {
-    return { text: 'Dilewati (0 Selisih)', cls: 'bg-[#E8F3ED] text-[#1E6B45]' };
+    return {
+      text: 'Dilewati (0 Selisih)',
+      variant: 'success' as const,
+    };
   }
   switch (status) {
     case 'COMPLETED':
-      return { text: 'Selesai', cls: 'bg-[#E8F3ED] text-[#1E6B45]' };
+      return {
+        text: 'Selesai',
+        variant: 'success' as const,
+      };
     case 'AWAITING_APPROVAL':
-      return { text: 'Menunggu Konfirmasi Anda', cls: 'bg-[#FAF0DC] text-[#855209]' };
+      return {
+        text: 'Menunggu Konfirmasi Anda',
+        variant: 'warning' as const,
+      };
     case 'REJECTED':
-      return { text: 'Dibatalkan', cls: 'bg-[#FCEEE9] text-[#A83609]' };
+      return {
+        text: 'Dibatalkan',
+        variant: 'danger' as const,
+      };
     default:
-      return { text: 'Menunggu', cls: 'bg-[#ECE7DD] text-[#635B54]' };
+      return {
+        text: 'Menunggu',
+        variant: 'neutral' as const,
+      };
   }
 }
 
@@ -52,18 +66,18 @@ export default function AgentTraceView({ run }: AgentTraceViewProps) {
   if (!run) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight text-[#1F1A17] sm:text-2xl">
+        <h1 className="text-xl font-bold tracking-tight text-secondary-400 sm:text-2xl">
           Ringkasan Kerja Agen
         </h1>
-        <div className="rk-card rounded-2xl p-8 text-center sm:p-10">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FAF7F1] text-[#C2410C]">
-            <LedgerAuditIcon className="h-6 w-6" />
-          </div>
-          <p className="mt-3 text-sm font-semibold text-[#1F1A17]">
+        <div className="w-full rounded-lg border border-primary-500 bg-primary-100 p-5 sm:p-6">
+          <p className="text-l font-bold text-secondary-400">
             Belum ada pemeriksaan laporan yang dijalankan.
           </p>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-[#635B54]">
-            Mulai audit di menu <strong>Audit Dana</strong> untuk melihat tahapan kerja agen secara ringkas dari pembacaan CSV hingga konfirmasi Anda.
+          <p className="mt-1 text-sm leading-5 text-neutral-400">
+            Mulai audit di menu{' '}
+            Audit Dana
+            untuk melihat tahapan kerja agen secara ringkas dari pembacaan CSV hingga
+            konfirmasi Anda.
           </p>
         </div>
       </div>
@@ -73,57 +87,40 @@ export default function AgentTraceView({ run }: AgentTraceViewProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#1F1A17] sm:text-2xl">
+        <h1 className="text-xl font-bold tracking-tight text-secondary-400 sm:text-2xl">
           Ringkasan Kerja Agen
         </h1>
-        <p className="mt-1 text-sm text-[#635B54]">
+        <p className="mt-1 text-sm text-secondary-400">
           {String(run.context?.storeName ?? 'Toko Anda')} • Periode{' '}
           {String(run.context?.auditPeriod ?? '-')}
         </p>
       </div>
 
-      <div className="rk-card divide-y divide-[#ECE5D8] rounded-2xl">
+      <div className="flex flex-col gap-[17px] rounded-lg border border-primary-500 bg-primary-100 px-4 py-3">
         {run.steps.map((step, idx) => {
           const meta = STEP_BUSINESS_SUMMARY[step.toolName];
-          const isSkipped = Boolean((step.output as { skipped?: boolean } | null)?.skipped);
+          const isSkipped = Boolean(
+            (step.output as { skipped?: boolean } | null)?.skipped
+          );
           const badge = getStatusBadge(step.status, isSkipped);
 
           return (
             <div
               key={step.id}
-              className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FAF7F1]">
-                  {step.status === 'COMPLETED' && (
-                    <CheckCircle2 className="h-4 w-4 text-[#1E6B45]" strokeWidth={1.75} />
-                  )}
-                  {step.status === 'AWAITING_APPROVAL' && (
-                    <ShieldAlert className="h-4 w-4 text-[#9A6310]" strokeWidth={1.75} />
-                  )}
-                  {step.status === 'REJECTED' && (
-                    <XCircle className="h-4 w-4 text-[#C2410C]" strokeWidth={1.75} />
-                  )}
-                  {(step.status === 'PENDING' || step.status === 'RUNNING') && (
-                    <Clock className="h-4 w-4 text-[#635B54]" strokeWidth={1.75} />
-                  )}
-                </span>
-
-                <div>
-                  <div className="text-sm font-semibold text-[#1F1A17]">
-                    {idx + 1}. {meta?.label ?? step.title}
-                  </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#635B54]">
-                    {meta?.desc ?? step.rationale}
-                  </p>
+              <div>
+                <div className="text-sm font-semibold text-secondary-400">
+                  {idx + 1}. {meta?.label ?? step.title}
                 </div>
+                <p className="mt-0.5 text-sm leading-5 text-neutral-400">
+                  {meta?.desc ?? step.rationale}
+                </p>
               </div>
 
-              <span
-                className={`shrink-0 self-start rounded-full px-3 py-1 text-[11px] font-semibold sm:self-center ${badge.cls}`}
-              >
+              <Badge variant={badge.variant} className="shrink-0 self-start sm:self-center">
                 {badge.text}
-              </span>
+              </Badge>
             </div>
           );
         })}
