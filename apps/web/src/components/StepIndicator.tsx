@@ -27,23 +27,24 @@ export default function StepIndicator({
   const activeStep = STEPS.find((s) => s.num === currentStep) ?? STEPS[0];
 
   return (
-    <div className="overflow-hidden rounded-lg border border-accent-primary bg-accent-primary">      {/* Compact Mobile Progress Strip */}
+    <div className="overflow-hidden rounded-lg border border-primary-500 bg-primary-500">
+      {/* Compact Mobile Progress Strip */}
       <div className="p-3 sm:hidden">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-semibold text-ink-primary">
+          <span className="font-semibold text-secondary-400">
             Langkah {activeStep.num}/3: {activeStep.title}
           </span>
-          <span className="text-ink-primary/70">{activeStep.desc}</span>
+          <span className="text-secondary-400/70">{activeStep.desc}</span>
         </div>
         <div className="mt-2.5 grid grid-cols-3 gap-1.5">
           {STEPS.map((step) => (
             <div
               key={step.num}
               className={`h-1.5 rounded-full transition ${currentStep > step.num
-                ? 'bg-status-success'
+                ? 'bg-semantic-success'
                 : currentStep === step.num
-                  ? 'bg-ink-primary'
-                  : 'bg-accent-primary/40'
+                  ? 'bg-secondary-400'
+                  : 'bg-primary-500/40'
                 }`}
             />
           ))}
@@ -81,17 +82,17 @@ export default function StepIndicator({
                 style={{ clipPath: chevronClip }}
                 className={`flex w-full items-center gap-3 py-3.5 text-left transition ${isFirst ? 'pl-8 pr-6' : 'pl-9 pr-8'
                   } ${clickable ? 'cursor-pointer hover:brightness-95' : 'cursor-default'
-                  } ${isCurrent ? 'bg-tinted' : 'bg-accent-primary-hover'
+                  } ${isCurrent ? 'bg-primary-100' : 'bg-primary-400'
                   }`}
               >
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-primary font-mono text-xs font-semibold text-white">
-                  {step.num}
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-400 font-mono text-xs font-semibold text-neutral-50">
+                  {isCompleted ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : step.num}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink-primary">
+                  <span className="block text-sm font-semibold text-secondary-400">
                     {step.title}
                   </span>
-                  <span className="block truncate text-xs text-ink-primary/70">
+                  <span className="block truncate text-xs text-secondary-400/70">
                     {step.desc}
                   </span>
                 </span>

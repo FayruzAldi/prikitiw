@@ -14,18 +14,18 @@ export default function SummaryCard({
   icon: Icon,
 }: SummaryCardProps) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-[#ECE7DD] bg-white p-3.5 shadow-2xs">
+    <div className="flex items-center gap-3 rounded-lg border border-neutral-300 bg-neutral-50 p-3.5 shadow-2xs">
       <span
         aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF8DB] text-[#D9A300]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-semantic-warning"
       >
         <Icon className="h-5 w-5" />
       </span>
       <div className="min-w-0">
-        <p className="truncate text-[11px] font-medium text-neutral-500">
+        <p className="truncate text-[11px] font-medium text-neutral-400">
           {label}
         </p>
-        <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-ink-primary sm:text-base">
+        <p className="mt-0.5 font-sans text-sm font-bold tabular-nums text-secondary-400 sm:text-base">
           {valueFormatted}
         </p>
       </div>

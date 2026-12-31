@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Info, RotateCcw, Search, X } from 'lucide-react'; import type { AgentRun, RekonAnomaly } from '@prikitiw/agent-core';
+import { ArrowLeft, Info, Search, X } from 'lucide-react';
+import type { AgentRun, RekonAnomaly } from '@prikitiw/agent-core';
 import { getAnomalyMeta } from '@/lib/anomalyMeta';
 import ScanResultBanner from './ScanResultBanner';
 import SummaryCard from './ui/SummaryCard';
@@ -37,6 +38,7 @@ const TYPE_BADGE_VARIANT: Record<string, BadgeVariant> = {
   UNSETTLED_COMPLETED_ORDER: 'neutral',
   UNEXPECTED_FEE_DEDUCTION: 'success',
 };
+
 function formatRupiah(amount: number) {
   return `Rp${Math.round(Number(amount) || 0)
     .toString()
@@ -102,8 +104,6 @@ export default function StepReviewGate({
     [proposedCases, excludedIds]
   );
 
-  const excludedCount = proposedCases.length - approvedCases.length;
-
   const approvedTotalPreview = useMemo(() => {
     return approvedCases.reduce((sum, item) => {
       const val = editedAmounts[item.orderId] ?? item.claimAmount;
@@ -140,7 +140,7 @@ export default function StepReviewGate({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink-primary sm:text-2xl">
+          <h1 className="text-xl font-bold tracking-tight text-secondary-400 sm:text-2xl">
             Periksa Temuan &amp; Konfirmasi Fisik
           </h1>
           <p className="mt-1 text-xs text-neutral-400 sm:text-sm">
@@ -178,23 +178,24 @@ export default function StepReviewGate({
             <button
               type="button"
               onClick={() => setFilterType('ALL')}
-              className={`inline-flex cursor-pointer items-center gap-1.5 text-xs transition ${filterType === 'ALL'
-                ? 'font-semibold text-ink-primary'
-                : 'font-medium text-neutral-400 hover:text-ink-primary'
-                }`}
+              className={`inline-flex cursor-pointer items-center gap-1.5 text-xs transition ${
+                filterType === 'ALL'
+                  ? 'font-semibold text-secondary-400'
+                  : 'font-medium text-neutral-400 hover:text-secondary-400'
+              }`}
             >
               <span>Semua</span>
               <span
-                className={`rounded-lg px-1.5 py-0.5 font-mono text-[10px] font-semibold ${filterType === 'ALL'
-                  ? 'bg-primary-100 text-ink-primary'
-                  : 'bg-neutral-100 text-neutral-400'
-                  }`}
+                className={`rounded-lg px-1.5 py-0.5 font-sans tabular-nums text-[10px] font-semibold ${
+                  filterType === 'ALL'
+                    ? 'bg-primary-100 text-secondary-400'
+                    : 'bg-neutral-100 text-neutral-400'
+                }`}
               >
                 {proposedCases.length}
               </span>
             </button>
 
-            {/* Tombol per kategori: baru di sini ada variabel `active` dan `count` */}
             {[
               'RETURN_PHYSICAL_CHECK',
               'SHIPPING_OVERCHARGE',
@@ -211,17 +212,19 @@ export default function StepReviewGate({
                   key={typeKey}
                   type="button"
                   onClick={() => setFilterType(typeKey)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 text-xs transition ${active
-                    ? 'font-semibold text-ink-primary'
-                    : 'font-medium text-neutral-400 hover:text-ink-primary'
-                    }`}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 text-xs transition ${
+                    active
+                      ? 'font-semibold text-secondary-400'
+                      : 'font-medium text-neutral-400 hover:text-secondary-400'
+                  }`}
                 >
                   <span>{meta.shortLabel}</span>
                   <span
-                    className={`rounded-lg px-1.5 py-0.5 font-mono text-[10px] font-semibold ${active
-                      ? 'bg-primary-100 text-ink-primary'
-                      : 'bg-neutral-100 text-neutral-400'
-                      }`}
+                    className={`rounded-lg px-1.5 py-0.5 font-sans tabular-nums text-[10px] font-semibold ${
+                      active
+                        ? 'bg-primary-100 text-secondary-400'
+                        : 'bg-neutral-100 text-neutral-400'
+                    }`}
                   >
                     {count}
                   </span>
@@ -241,7 +244,7 @@ export default function StepReviewGate({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari..."
               aria-label="Cari nomor pesanan atau resi"
-              className="min-h-[38px] w-full rounded-lg border border-neutral-300 bg-surface py-1.5 pr-8 pl-8 text-xs text-ink-primary placeholder:text-neutral-400 focus:border-secondary-400 focus:outline-none focus:ring-1 focus:ring-secondary-400"
+              className="min-h-[38px] w-full rounded-lg border border-neutral-300 bg-neutral-50 py-1.5 pr-8 pl-8 text-xs text-secondary-400 placeholder:text-neutral-400 focus:border-secondary-400 focus:outline-none focus:ring-1 focus:ring-secondary-400"
             />
             {searchQuery && (
               <button
@@ -268,16 +271,17 @@ export default function StepReviewGate({
           return (
             <div
               key={`mob-${item.orderId}-${item.type}`}
-              className={`rounded-lg border border-primary-500 p-4 ${isExcluded
-                ? 'bg-neutral-100 opacity-60'
-                : isReturn
-                  ? 'bg-primary-100/60'
-                  : 'bg-surface'
-                }`}
+              className={`rounded-lg border border-primary-500 p-4 ${
+                isExcluded
+                  ? 'bg-neutral-100 opacity-60'
+                  : isReturn
+                    ? 'bg-primary-100/60'
+                    : 'bg-neutral-50'
+              }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="font-mono">
-                  <div className="text-xs font-semibold text-ink-primary">{item.orderId}</div>
+                <div className="font-sans tabular-nums">
+                  <div className="text-xs font-semibold text-secondary-400">{item.orderId}</div>
                   <div className="text-[11px] text-neutral-400">
                     {item.trackingNumber || '-'} • {item.courier || '-'}
                   </div>
@@ -310,7 +314,7 @@ export default function StepReviewGate({
                         [item.orderId]: Math.max(0, Number(e.target.value)),
                       }))
                     }
-                    className="min-h-[38px] w-28 rounded-lg border border-neutral-300 bg-surface px-2.5 py-1 text-right font-mono text-xs tabular-nums text-ink-primary disabled:bg-neutral-100"
+                    className="min-h-[38px] w-28 rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 text-right font-sans tabular-nums text-secondary-400 disabled:bg-neutral-100"
                   />
                 </div>
               </div>
@@ -328,11 +332,11 @@ export default function StepReviewGate({
                       [item.orderId]: e.target.value,
                     }))
                   }
-                  className="mt-2.5 min-h-[38px] w-full rounded-lg border border-neutral-300 bg-surface px-3 py-1.5 text-xs text-ink-primary placeholder:text-neutral-400"
+                  className="mt-2.5 min-h-[38px] w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-xs text-secondary-400 placeholder:text-neutral-400"
                 />
               )}
 
-              <label className="mt-3 flex min-h-[40px] cursor-pointer items-center gap-2 border-t border-neutral-100 pt-2.5 text-xs font-medium text-ink-primary">
+              <label className="mt-3 flex min-h-[40px] cursor-pointer items-center gap-2 border-t border-neutral-100 pt-2.5 text-xs font-medium text-secondary-400">
                 <input
                   type="checkbox"
                   checked={isExcluded}
@@ -363,15 +367,15 @@ export default function StepReviewGate({
                     <button
                       type="button"
                       aria-label="Info cek fisik retur"
-                      className="cursor-help text-neutral-400 transition hover:text-ink-primary focus:outline-none"
+                      className="cursor-help text-neutral-400 transition hover:text-secondary-400 focus:outline-none"
                     >
                       <Info className="h-3.5 w-3.5" strokeWidth={2} />
                     </button>
                     <div
                       role="tooltip"
-                      className="pointer-events-none invisible absolute top-full left-0 z-30 mt-2 w-64 whitespace-normal rounded-xl bg-ink-primary p-3 text-left text-[11px] font-normal leading-relaxed text-neutral-50 opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                      className="pointer-events-none invisible absolute top-full left-0 z-30 mt-2 w-64 whitespace-normal rounded-lg bg-secondary-400 p-3 text-left text-[11px] font-normal leading-relaxed text-neutral-50 opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
                     >
-                      <strong className="font-semibold text-accent-primary">
+                      <strong className="font-semibold text-primary-500">
                         Perlu Cek Rak Gudang:
                       </strong>{' '}
                       Paket retur yang tercatat sudah terkirim balik. Centang{' '}
@@ -413,14 +417,14 @@ export default function StepReviewGate({
                       }
                       className="h-4 w-4 rounded border-neutral-400 accent-secondary-400"
                     />
-                    <span className="font-medium text-ink-primary">
+                    <span className="font-medium text-secondary-400">
                       {isReturn ? 'Barang Ada' : 'Kecualikan'}
                     </span>
                   </label>
                 </td>
                 <td className="px-4 py-3.5 align-top">
                   <div className="mt-0.5 font-sans leading-snug">
-                    <div className="text-xs font-semibold tabular-nums text-ink-primary">
+                    <div className="text-xs font-semibold tabular-nums text-secondary-400">
                       {item.orderId}
                     </div>
                     <div className="mt-0.5 text-[11px] tabular-nums text-neutral-400">
@@ -456,7 +460,7 @@ export default function StepReviewGate({
                         [item.orderId]: Math.max(0, Number(e.target.value)),
                       }))
                     }
-                    className="min-h-[36px] w-28 rounded-lg border border-neutral-300 bg-surface px-2.5 py-1 font-mono text-xs tabular-nums text-ink-primary disabled:bg-neutral-100"
+                    className="min-h-[36px] w-28 rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 font-sans tabular-nums text-xs text-secondary-400 disabled:bg-neutral-100"
                   />
                 </td>
 
@@ -473,7 +477,7 @@ export default function StepReviewGate({
                           [item.orderId]: e.target.value,
                         }))
                       }
-                      className="mt-2 min-h-[34px] w-full rounded-lg border border-neutral-300 bg-surface px-2.5 py-1 text-xs text-ink-primary placeholder:text-neutral-400"
+                      className="mt-2 min-h-[34px] w-full rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 py-1 text-xs text-secondary-400 placeholder:text-neutral-400"
                     />
                   )}
                 </td>

@@ -13,6 +13,7 @@ import StepReviewGate from './StepReviewGate';
 import StepUpload, { type PresetOption } from './StepUpload';
 import HeroBanner from './HeroBanner';
 import StepScanning from './StepScanning';
+import AppHeader from './AppHeader';
 
 const FALLBACK_PRESETS: PresetOption[] = [
   {
@@ -114,7 +115,7 @@ export default function RekonWorkspace() {
     setLoadingLabel('Memindai laporan pesanan dan pencairan...');
 
     try {
-      const MIN_SCAN_DURATION = 5000;
+      const MIN_SCAN_DURATION = 4500;
 
       const [res] = await Promise.all([
         fetch('/api/v1/runs', {
@@ -227,16 +228,13 @@ export default function RekonWorkspace() {
   const canVisitStep2 = run?.status === 'AWAITING_APPROVAL';
   const canVisitStep3 = run?.status === 'COMPLETED' || run?.status === 'REJECTED';
 
-  return (
-    <div className="flex min-h-dvh flex-col bg-white lg:flex-row">
-      {/* <AppSidebar
+return (
+    <div className="flex min-h-dvh flex-col bg-neutral-50">
+      <AppHeader
         activeSection={section}
         onSelectSection={setSection}
-        pendingCount={pendingCount}
         historyCount={historyCount}
-        storeName={storeName}
-        actorName={actorName}
-      /> */}
+      />
 
       <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-8 lg:px-10 lg:py-8">
         <div className="mx-auto max-w-5xl">
@@ -244,7 +242,7 @@ export default function RekonWorkspace() {
             <div
               role="status"
               aria-live="polite"
-              className="mb-5 flex items-center gap-2 rounded-lg border border-border-hairline bg-status-success/10 px-4 py-2.5 text-xs font-medium text-status-success"
+              className="mb-5 flex items-center gap-2 rounded-lg border border-neutral-300 bg-semantic-success-50 px-4 py-2.5 text-xs font-medium text-semantic-success"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{toastMsg}</span>
@@ -254,7 +252,7 @@ export default function RekonWorkspace() {
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 flex items-center gap-2 rounded-lg border border-border-hairline bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700"
+              className="mb-5 flex items-center gap-2 rounded-lg border border-semantic-danger bg-semantic-danger-50 px-4 py-2.5 text-xs font-medium text-semantic-danger"
             >
               <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{errorMsg}</span>
@@ -339,10 +337,6 @@ export default function RekonWorkspace() {
               )}
             </div>
           )}
-
-          {section === 'history' && <HistoryLedgerView />}
-
-          {section === 'trace' && <AgentTraceView run={run} />}
 
           {section === 'history' && <HistoryLedgerView />}
 

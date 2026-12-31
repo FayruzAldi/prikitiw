@@ -1,13 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, FileSpreadsheet, Play, Upload } from 'lucide-react';
-import {
-  FeeCutIcon,
-  PendingPayoutIcon,
-  ReturnBoxCheckIcon,
-  ShippingScaleIcon,
-} from './icons/RekonIcons';
+import { ArrowRight, Play } from 'lucide-react';
 import Button from './ui/Button';
 import CsvDropzone from './ui/Dropzone';
 import TextField from './ui/TextField';
@@ -103,10 +97,10 @@ export default function StepUpload({
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="rk-card rounded-lg p-5 sm:p-6 lg:col-span-7">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-ink-primary sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-secondary-400 sm:text-2xl">
             Periksa Selisih Dana Toko Anda
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+          <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
             Unggah 2 file CSV dari Seller Center Shopee atau TikTok Shop. Sistem mencocokkan ongkir, potongan biaya, pencairan tertahan, dan retur sebelum batas klaim 7–14 hari habis.
           </p>
         </div>
@@ -166,7 +160,7 @@ export default function StepUpload({
           />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#ECE5D8] pt-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-300 pt-5">
           <Button
             type="button"
             disabled={isLoading || !orderCsvText || !settlementCsvText}
@@ -177,19 +171,19 @@ export default function StepUpload({
           </Button>
 
           {isLoading ? (
-            <span className="text-xs font-medium text-[#C2410C]" role="status">
+            <span className="text-xs font-medium text-semantic-warning" role="status">
               {loadingLabel}
             </span>
           ) : (
-            <span className="text-[11px] text-[#635B54]">
+            <span className="text-[11px] text-neutral-400">
               Perhitungan Rupiah 100% deterministik &amp; aman.
             </span>
           )}
         </div>
       </div>
-      <div className="rounded-lg border border-neutral-300 bg-surface p-4 shadow-sm lg:col-span-5">
+      <div className="rounded-lg border border-neutral-300 bg-neutral-50 p-4 shadow-sm lg:col-span-5">
         <div>
-          <h2 className="text-base font-semibold text-ink-primary">
+          <h2 className="text-base font-semibold text-secondary-400">
             Uji Coba Instan
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-neutral-400">
@@ -201,10 +195,10 @@ export default function StepUpload({
           {presets.map((preset) => (
             <div
               key={preset.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-neutral-300 bg-surface p-3.5 shadow-xs transition-colors"
+              className="flex items-center justify-between gap-3 rounded-lg border border-neutral-300 bg-neutral-50 p-3.5 shadow-xs transition-colors"
             >
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-ink-primary">
+                <div className="text-sm font-semibold text-secondary-400">
                   {preset.label}
                 </div>
                 <div className="mt-0.5 text-xs leading-snug text-neutral-400">

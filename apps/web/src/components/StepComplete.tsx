@@ -2,19 +2,17 @@
 
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Check,
   CheckCircle2,
-  Copy,
-  FileDown,
   GitBranch,
-  MessageSquareText,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
 import type { AgentRun } from '@prikitiw/agent-core';
 import { buildMarketplaceChatDraft } from '@/lib/disputeDraft';
 import { openOrDownloadPdf } from '@/lib/pdfBlob';
-import { DisputePdfIcon } from './icons/RekonIcons';
+import Button from './ui/Button';
 
 export interface CompletedDecisionData {
   run: AgentRun;
@@ -62,10 +60,14 @@ export default function StepComplete({
 }: StepCompleteProps) {
   const [copiedDraft, setCopiedDraft] = useState(false);
 
-  const reconcileStep = run.steps.find((s) => s.toolName === 'reconcile_orders_and_settlement');
-  const summary = (reconcileStep?.output as {
-    summary?: { totalOrdersScanned: number; totalAnomalies: number };
-  } | null)?.summary;
+  const reconcileStep = run.steps.find(
+    (s) => s.toolName === 'reconcile_orders_and_settlement'
+  );
+  const summary = (
+    reconcileStep?.output as {
+      summary?: { totalOrdersScanned: number; totalAnomalies: number };
+    } | null
+  )?.summary;
 
   const isCleanAudit = run.status === 'COMPLETED' && summary?.totalAnomalies === 0;
   const isRejected = run.status === 'REJECTED';
@@ -96,111 +98,96 @@ export default function StepComplete({
   if (isRejected) {
     return (
       <div className="max-w-2xl space-y-5">
-        <div className="rk-card flex items-start gap-3.5 rounded-2xl border-[#F1C4B4] bg-[#FCEEE9] p-5 sm:p-6">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#C2410C] shadow-2xs">
+        <div className="flex items-start gap-3.5 rounded-lg border border-neutral-300 bg-semantic-danger-50 p-5 sm:p-6">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-neutral-50 text-semantic-danger">
             <XCircle className="h-5 w-5" strokeWidth={1.75} />
           </span>
           <div>
-            <h1 className="text-lg font-semibold text-[#1F1A17]">Pengajuan Banding Dibatalkan</h1>
-            <p className="mt-1 text-sm leading-relaxed text-[#635B54]">
-              Sesuai keputusan Anda, tidak ada surat banding PDF maupun jurnal akuntansi yang diterbitkan.
+            <h1 className="text-lg font-bold tracking-tight text-secondary-400">
+              Pengajuan Banding Dibatalkan
+            </h1>
+            <p className="mt-1 text-sm leading-relaxed text-neutral-400">
+              Sesuai keputusan Anda, tidak ada surat banding PDF maupun jurnal akuntansi
+              yang diterbitkan.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onStartNewAudit}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9A3412]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>Mulai Audit Baru</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenTrace}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#DDD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F1]"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onOpenTrace}>
             <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Lihat Ringkasan Agen</span>
-          </button>
+          </Button>
+          <Button type="button" variant="primary" size="sm" onClick={onStartNewAudit}>
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Mulai Audit Baru</span>
+          </Button>
         </div>
       </div>
     );
   }
-
   if (isCleanAudit) {
     return (
-      <div className="max-w-2xl space-y-5">
-        <div className="rk-card flex items-start gap-3.5 rounded-2xl border-[#BBDAC9] bg-[#E8F3ED] p-5 sm:p-6">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E6B45] shadow-2xs">
-            <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} />
-          </span>
-          <div>
-            <h1 className="text-lg font-semibold text-[#1F1A17]">
-              Laporan Bersih — Tidak Ada Kebocoran Dana (0 Selisih)
-            </h1>
-            <p className="mt-1 text-sm leading-relaxed text-[#635B54]">
-              Seluruh {summary?.totalOrdersScanned ?? 0} pesanan pada laporan Anda cocok dengan dana pencairan. Tidak ada selisih ongkir, potongan berlebih, atau retur bermasalah.
-            </p>
-          </div>
+      <div className="w-full space-y-5">
+        <div className="w-full rounded-lg border border-primary-500 bg-primary-100 p-5 sm:p-6">
+          <h1 className="text-lg font-bold tracking-tight text-secondary-400">
+            Laporan Bersih — Tidak Ada Kebocoran Dana (0 Selisih)
+          </h1>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-400">
+            Seluruh{' '}
+            <span className="font-sans tabular-nums">
+              {summary?.totalOrdersScanned ?? 0}
+            </span>{' '}
+            pesanan pada laporan Anda cocok dengan dana pencairan. Tidak ada selisih
+            ongkir, potongan berlebih, atau retur bermasalah.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onStartNewAudit}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9A3412]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>Periksa Laporan Lain</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenTrace}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#DDD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F1]"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onOpenTrace}>
             <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Lihat Ringkasan Agen</span>
-          </button>
+          </Button>
+          <Button type="button" variant="primary" size="sm" onClick={onStartNewAudit}>
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Periksa Laporan Lain</span>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rk-card flex flex-col gap-4 rounded-2xl border-[#BBDAC9] bg-[#E8F3ED] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E6B45] shadow-xs">
-            <DisputePdfIcon className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="text-lg font-semibold text-[#1F1A17] sm:text-xl">
-              Surat Banding PDF &amp; Jurnal Pembukuan Selesai Dibuat
-            </h1>
-            <p className="mt-1 text-xs text-[#635B54] sm:text-sm">
-              Nomor Tiket:{' '}
-              <strong className="font-mono text-[#1F1A17]">
-                {decisionData?.ticketId ?? '-'}
-              </strong>
-              {decisionData?.journalEntry?.totalDebit ? (
-                <>
-                  {' '}
-                  • Total Klaim:{' '}
-                  <strong className="font-mono text-[#1E6B45]">
-                    {formatRupiah(decisionData.journalEntry.totalDebit)}
-                  </strong>
-                </>
-              ) : null}
-            </p>
-          </div>
+    <div className="space-y-6 pb-8">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-secondary-400 sm:text-2xl">
+            Surat Banding PDF &amp; Jurnal Pembukuan Selesai Dibuat
+          </h1>
+          <p className="mt-1 font-sans text-xs text-neutral-400 sm:text-sm">
+            Nomor Tiket:{' '}
+            <strong className="font-semibold tabular-nums text-secondary-400">
+              {decisionData?.ticketId ?? '-'}
+            </strong>
+            {decisionData?.journalEntry?.totalDebit ? (
+              <>
+                <span className="mx-2 text-neutral-300">•</span>
+                Total Klaim:{' '}
+                <strong className="font-semibold tabular-nums text-secondary-400">
+                  {formatRupiah(decisionData.journalEntry.totalDebit)}
+                </strong>
+              </>
+            ) : null}
+          </p>
         </div>
 
         {(decisionData?.pdfBase64 || decisionData?.pdfDownloadUrl) && (
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
+            className="shrink-0"
             onClick={() =>
               openOrDownloadPdf({
                 pdfBase64: decisionData?.pdfBase64,
@@ -208,36 +195,32 @@ export default function StepComplete({
                 fallbackUrl: decisionData?.pdfDownloadUrl,
               })
             }
-            className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1E6B45] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#175536]"
           >
-            <FileDown className="h-4 w-4" strokeWidth={1.75} />
-            <span>Unduh Surat Banding (PDF)</span>
-          </button>
+            Unduh Surat Banding (PDF)
+          </Button>
         )}
       </div>
 
-      {/* Ready-to-Copy Marketplace Chat Draft */}
+      {/* Draft Chat ke Seller Center */}
       {draftText && (
-        <div className="rk-card rounded-2xl p-5 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FCEEE9] text-[#C2410C]">
-                <MessageSquareText className="h-4 w-4" strokeWidth={1.75} />
-              </span>
-              <div>
-                <h2 className="text-sm font-semibold text-[#1F1A17]">
-                  Draf Chat ke Seller Center (Siap Salin)
-                </h2>
-                <p className="mt-0.5 text-xs text-[#635B54]">
-                  Salin pesan ini lalu kirim ke Live Chat / Pusat Bantuan Shopee atau TikTok Shop sambil melampirkan PDF Paket Bukti Banding.
-                </p>
-              </div>
+        <div className="rk-card rounded-lg p-5 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-base font-bold text-secondary-400">
+                Draft Chat ke Seller Center (Siap Salin)
+              </h2>
+              <p className="mt-1 text-xs text-neutral-400 sm:text-sm">
+                Salin pesan ini lalu kirim ke Live Chat / Pusat Bantuan Shopee atau
+                TikTok Shop sambil melampirkan PDF Paket Bukti Banding.
+              </p>
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="sm"
+              className="shrink-0"
               onClick={handleCopyDraft}
-              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#9A3412]"
             >
               {copiedDraft ? (
                 <>
@@ -245,93 +228,93 @@ export default function StepComplete({
                   <span>Tersalin!</span>
                 </>
               ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Salin Draf Chat</span>
-                </>
+                <span>Salin Draf Pesan</span>
               )}
-            </button>
+            </Button>
           </div>
 
-          <pre className="mt-4 overflow-x-auto rounded-xl border border-[#E2DACD] bg-[#FAF7F1] p-4 font-sans text-xs leading-relaxed whitespace-pre-wrap text-[#1F1A17]">
+          <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-lg border border-primary-500 bg-primary-100 p-4 font-sans text-xs leading-relaxed text-secondary-400">
             {draftText}
           </pre>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Jurnal & Tanda Terima */}
+      <div className="grid gap-5 lg:grid-cols-2">
         {decisionData?.journalEntry && (
-          <div className="rk-card rounded-2xl p-5">
-            <h2 className="text-sm font-semibold text-[#1F1A17]">
-              Jurnal Penyesuaian Otomatis ({decisionData.journalEntry.journalId})
+          <div className="rk-card rounded-lg p-5 sm:p-6">
+            <h2 className="text-sm font-bold text-secondary-400 sm:text-base">
+              Jurnal Penyesuaian Otomatis (
+              <span className="font-sans tabular-nums">
+                {decisionData.journalEntry.journalId}
+              </span>
+              )
             </h2>
-            <p className="mt-0.5 text-xs text-[#635B54]">
+            <p className="mt-1 text-xs text-neutral-400">
               Catatan piutang klaim siap masuk ke pembukuan bulanan toko.
             </p>
-            <table className="mt-4 w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#E2DACD] text-[#635B54]">
-                  <th className="py-2 pr-3">Akun</th>
-                  <th className="py-2 pr-3 text-right">Debit</th>
-                  <th className="py-2 text-right">Kredit</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ECE5D8]">
-                {decisionData.journalEntry.lines.map((line) => (
-                  <tr key={line.account}>
-                    <td className="py-2.5 pr-3 text-[#1F1A17]">{line.account}</td>
-                    <td className="py-2.5 pr-3 text-right font-mono tabular-nums text-[#1F1A17]">
-                      {line.debit > 0 ? formatRupiah(line.debit) : '-'}
-                    </td>
-                    <td className="py-2.5 text-right font-mono tabular-nums text-[#1F1A17]">
-                      {line.credit > 0 ? formatRupiah(line.credit) : '-'}
-                    </td>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-secondary-400">
+                    <th className="py-2 pr-3 font-semibold">Akun</th>
+                    <th className="py-2 pr-3 font-semibold">Debit</th>
+                    <th className="py-2 font-semibold">Kredit</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-neutral-100">
+                  {decisionData.journalEntry.lines.map((line, idx) => (
+                    <tr key={`${line.account}-${idx}`}>
+                      <td className="py-2.5 pr-3 text-secondary-400">{line.account}</td>
+                      <td className="py-2.5 pr-3 font-sans tabular-nums text-secondary-400">
+                        {line.debit > 0 ? formatRupiah(line.debit) : '-'}
+                      </td>
+                      <td className="py-2.5 font-sans tabular-nums text-secondary-400">
+                        {line.credit > 0 ? formatRupiah(line.credit) : '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {decisionData?.webhookReceipt && (
-          <div className="rk-card rounded-2xl bg-[#FAF7F1] p-5">
-            <h2 className="text-sm font-semibold text-[#1F1A17]">Tanda Terima Pengiriman Tiket</h2>
-            <p className="mt-0.5 text-xs text-[#635B54]">
+          <div className="rk-card rounded-lg p-5 sm:p-6">
+            <h2 className="text-sm font-bold text-secondary-400 sm:text-base">
+              Tanda Terima Pengiriman Tiket
+            </h2>
+            <p className="mt-1 text-xs text-neutral-400">
               Bukti eksekusi sistem keluar setelah Anda menekan Setujui.
             </p>
-            <div className="mt-3 space-y-2.5 rounded-xl border border-[#E2DACD] bg-white p-4 text-xs">
-              <div className="flex justify-between">
-                <span className="text-[#635B54]">Nomor Tanda Terima</span>
-                <span className="font-mono font-semibold text-[#1F1A17]">
+            <div className="mt-4 space-y-3 rounded-lg border border-neutral-300 bg-neutral-100 p-4 text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-neutral-400">Nomor Tanda Terima</span>
+                <span className="font-sans font-semibold tabular-nums text-secondary-400">
                   {String(decisionData.webhookReceipt.receiptId ?? '-')}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#635B54]">Status Pengiriman</span>
-                <span className="font-semibold text-[#1E6B45]">Berhasil Terkirim</span>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-neutral-400">Status Pengiriman</span>
+                <span className="font-semibold text-semantic-success">
+                  Berhasil Terkirim
+                </span>
               </div>
             </div>
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onStartNewAudit}
-          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#9A3412]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+      {/* Action Buttons */}
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <Button type="button" variant="outline" size="md" onClick={onOpenTrace}>
+          Lihat Ringkasan Agen
+        </Button>
+        <Button type="button" variant="primary" size="md" onClick={onStartNewAudit}>
           <span>Mulai Audit Baru</span>
-        </button>
-        <button
-          type="button"
-          onClick={onOpenTrace}
-          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#DDD5C7] bg-white px-4 py-2 text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F1]"
-        >
-          <GitBranch className="h-3.5 w-3.5" strokeWidth={1.75} />
-          <span>Lihat Ringkasan Agen</span>
-        </button>
+          <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+        </Button>
       </div>
     </div>
   );

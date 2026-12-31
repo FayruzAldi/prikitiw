@@ -22,14 +22,18 @@ export function TableContainer({
 
 export function TableHead({ children }: { children: React.ReactNode }) {
   return (
-    <thead className="border-b border-primary-500 bg-primary-100 text-[11px] font-semibold text-ink-primary">
+    <thead className="border-b border-primary-500 bg-primary-100 text-[11px] font-semibold text-secondary-400">
       {children}
     </thead>
   );
 }
 
 export function TableBody({ children }: { children: React.ReactNode }) {
-  return <tbody className="divide-y divide-neutral-200 bg-neutral-50">{children}</tbody>;
+  return (
+    <tbody className="divide-y divide-primary-200 bg-neutral-50">
+      {children}
+    </tbody>
+  );
 }
 
 export function TableRow({
